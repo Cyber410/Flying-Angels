@@ -15,8 +15,9 @@ import java.util.*;
 
 @Service @RequiredArgsConstructor
 public class MeetExportService {
+    // Date of birth is personal information and is never exported; the age group derived from it is enough for meet planning.
     private static final List<String> CONTEXT_HEADERS = List.of("meet_id", "meet_name", "meet_start_date", "meet_end_date", "meet_location",
-            "event_id", "event_name", "event_date", "category_id", "category_name", "athlete_id", "first_name", "last_name", "date_of_birth", "gender", "age_group", "age_as_of");
+            "event_id", "event_name", "event_date", "category_id", "category_name", "athlete_id", "first_name", "last_name", "gender", "age_group", "age_as_of");
     private final MeetRepository meets;
     private final EventParticipationRepository assignments;
     private final EventResultRepository results;
@@ -87,7 +88,7 @@ public class MeetExportService {
     private List<Object> context(Meet meet, Event event, Athlete athlete, EventCategory category, java.time.LocalDate ageAsOf) {
         return new ArrayList<>(Arrays.asList(meet.getId(), text(meet.getName()), meet.getStartDate(), meet.getEndDate(), text(meet.getLocation()),
                 event.getId(), text(event.getName()), event.getEventDate(), category.getId(), text(category.getName()), athlete.getId(),
-                text(athlete.getFirstName()), text(athlete.getLastName()), athlete.getDateOfBirth(), text(athlete.getGender()),
+                text(athlete.getFirstName()), text(athlete.getLastName()), text(athlete.getGender()),
                 text(ageGroups.classify(athlete.getDateOfBirth(), ageAsOf)), ageAsOf));
     }
 

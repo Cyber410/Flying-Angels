@@ -3,7 +3,7 @@ import { expectNoSeriousA11yViolations } from "./a11y.ts";
 import { meet, mockSession, nomination } from "./helpers.ts";
 
 // UC-10: save an explicit athlete reply against the displayed proposal revision.
-test("athlete responds to a nominated meet", async ({ page }) => {
+test("athlete responds to a nominated meet", { tag: "@a11y" }, async ({ page }) => {
   await mockSession(page);
   const saved = { ...nomination, status: "AVAILABLE", lastAnswer: "AVAILABLE", version: 5, answeredRevision: 3 };
   let answered = false;
@@ -28,7 +28,7 @@ test("athlete responds to a nominated meet", async ({ page }) => {
 });
 
 // A changed nomination must be reloaded and reviewed instead of silently resubmitted.
-test("stale availability response requires reload and reconfirmation", async ({ page }) => {
+test("stale availability response requires reload and reconfirmation", { tag: "@a11y" }, async ({ page }) => {
   await mockSession(page);
   await page.route("**/api/portal/availability", route => route.fulfill({ json: [nomination] }));
   await page.route("**/api/portal/availability/8", route => route.fulfill({ json: nomination }));
@@ -50,7 +50,7 @@ test("stale availability response requires reload and reconfirmation", async ({ 
 });
 
 // UC-11: apply staff filters and record the source of a reply received outside the portal.
-test("staff filters nominations and records an external response", async ({ page }) => {
+test("staff filters nominations and records an external response", { tag: "@a11y" }, async ({ page }) => {
   await mockSession(page, "ADMIN");
   let recorded = false;
   await page.route("**/api/meets", route => route.fulfill({ json: [meet] }));

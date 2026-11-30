@@ -72,6 +72,7 @@ test("forgot password accepts a reset code and returns to sign in", async ({ pag
   });
   await page.goto("/login");
   await page.getByRole("link", { name: "Forgot password?" }).click();
+  await expect(page.getByRole("heading", { name: "Forgot your password?", exact: true })).toBeVisible();
   await page.getByLabel("Email address").fill("runner@example.test");
   await page.getByRole("button", { name: "Send reset code" }).click();
   await page.getByLabel("Reset code").fill("123456");

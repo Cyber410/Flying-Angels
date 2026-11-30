@@ -34,6 +34,9 @@ public class Meet {
     private java.time.LocalTime startTime;
     public java.time.LocalTime getStartTime() { return startTime == null ? java.time.LocalTime.MIDNIGHT : startTime; }
 	private String location;
+    private java.time.Instant cancelledAt;
+    public boolean isCancelled() { return cancelledAt != null; }
+    public void cancel(java.time.Instant now) { if (cancelledAt == null) cancelledAt = now; }
 	@jakarta.persistence.Column(length=500) private String externalUrl;
 
 	@OneToMany(mappedBy = "meet", cascade = CascadeType.ALL, orphanRemoval = true)

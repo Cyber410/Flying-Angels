@@ -47,9 +47,9 @@ class DatabaseMigrationIntegrationTest {
     @Test
     void freshDatabaseRunsCurrentMigrationsContainingAllApplicationTables() {
         flyway().load().migrate();
-        assertEquals(List.of("1", "2", "3", "4"), versions());
+        assertEquals(List.of("1", "2", "3", "4", "5"), versions());
         assertEquals("SQL", jdbc.queryForObject("SELECT type FROM flyway_schema_history WHERE version = '1'", String.class));
-        assertEquals(19, jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()", Integer.class));
+        assertEquals(21, jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()", Integer.class));
         seedRecords(); // Exercises core, outbox and throttling tables and their relationships.
         assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM invitation_email_outbox", Integer.class));
         assertEquals(4, jdbc.queryForObject("SELECT failures FROM login_throttle_buckets", Integer.class));
@@ -61,12 +61,12 @@ class DatabaseMigrationIntegrationTest {
         seedLegacyRecords();
         var before = previousRecords();
         flyway().baselineOnMigrate(true).load().migrate();
-        assertEquals(List.of("1", "2", "3", "4"), versions());
+        assertEquals(List.of("1", "2", "3", "4", "5"), versions());
         assertEquals("BASELINE", jdbc.queryForObject("SELECT type FROM flyway_schema_history WHERE version = '1'", String.class));
         assertEquals(before, previousRecords());
         assertSprint3Additions();
         flyway().load().migrate();
-        assertEquals(List.of("1", "2", "3", "4"), versions());
+        assertEquals(List.of("1", "2", "3", "4", "5"), versions());
         assertEquals(before, previousRecords());
     }
 
@@ -101,7 +101,7 @@ class DatabaseMigrationIntegrationTest {
         seedLegacyRecords();
         var before = previousRecords();
         flyway().baselineOnMigrate(true).load().migrate();
-        assertEquals(List.of("1", "2", "3", "4"), versions());
+        assertEquals(List.of("1", "2", "3", "4", "5"), versions());
         assertEquals("BASELINE", jdbc.queryForObject("SELECT type FROM flyway_schema_history WHERE version = '1'", String.class));
         assertEquals(before, previousRecords());
         assertSprint3Additions();
@@ -114,7 +114,7 @@ class DatabaseMigrationIntegrationTest {
         seedLegacyRecords();
         var before = previousRecords();
         flyway().load().migrate();
-        assertEquals(List.of("1", "2", "3", "4"), versions());
+        assertEquals(List.of("1", "2", "3", "4", "5"), versions());
         assertEquals("SQL", jdbc.queryForObject("SELECT type FROM flyway_schema_history WHERE version = '1'", String.class));
         assertEquals(before, previousRecords());
         assertSprint3Additions();
@@ -126,7 +126,7 @@ class DatabaseMigrationIntegrationTest {
         seedRecords();
         var before = businessRecords();
         flyway().load().migrate();
-        assertEquals(List.of("1", "2", "3", "4"), versions());
+        assertEquals(List.of("1", "2", "3", "4", "5"), versions());
         assertEquals(before, businessRecords());
         assertNull(jdbc.queryForObject("SELECT enrollment_id FROM invitation_email_outbox WHERE id = 801", Long.class));
     }
@@ -145,7 +145,7 @@ class DatabaseMigrationIntegrationTest {
     }
 
     private void assertSprint3Additions() {
-        assertEquals(19, jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()", Integer.class));
+        assertEquals(21, jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()", Integer.class));
         assertNull(jdbc.queryForObject("SELECT start_time FROM meets WHERE id = 201", java.sql.Time.class));
         assertNull(jdbc.queryForObject("SELECT result_label FROM event_results WHERE id = 601", String.class));
         assertEquals(5, jdbc.queryForObject("SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'event_results' AND INDEX_NAME = 'idx_result_ranking'", Integer.class));
@@ -159,6 +159,7 @@ class DatabaseMigrationIntegrationTest {
             for (var row : rows) {
                 row.replaceAll((key, value) -> value instanceof byte[] bytes ? HexFormat.of().formatHex(bytes) : value);
                 row.remove("start_time");
+                row.remove("cancelled_at");
                 row.remove("result_label");
             }
             result.put(table, rows);
@@ -199,6 +200,7 @@ class DatabaseMigrationIntegrationTest {
             var rows = jdbc.queryForList("SELECT * FROM " + table + " ORDER BY 1");
             // V3 adds a nullable reference; all original values must survive.
             if (table.equals("invitation_email_outbox")) rows.forEach(row -> row.remove("enrollment_id"));
+            if (table.equals("meets")) rows.forEach(row -> row.remove("cancelled_at"));
             result.put(table, rows);
         }
         return result;

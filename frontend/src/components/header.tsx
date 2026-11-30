@@ -3,6 +3,7 @@ import { Link, NavLink, useMatch } from "react-router-dom";
 import "./header.css";
 import { useState } from "react";
 import { useOptionalAuth } from "../auth/authContext";
+import NotificationBell from "./NotificationBell";
 
 // Render academy branding and links to each main section.
 function Header() {
@@ -39,6 +40,7 @@ function Header() {
         </nav>
 
         <div className="site-admin">
+          {auth?.session?.user && <NotificationBell role={auth.session.user.role} />}
           <span className="site-admin-dot"></span>
           <span>{auth?.session?.user?.name ?? "Admin"}</span>
           {auth && <button className="site-signout" disabled={busy} onClick={/* Update busy for the selected action. */ async () => {

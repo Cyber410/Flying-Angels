@@ -24,8 +24,10 @@ jobs:
       ECS_CLUSTER: ${{ vars.ECS_CLUSTER }}
       ECS_SERVICE: ${{ vars.ECS_SERVICE }}
       TRIVY_VERSION: "0.76.2"
-      TRIVY_CACHE_DIR: ${{ runner.temp }}/trivy-cache
     steps:
+      - name: Configure Trivy cache directory
+        run: echo "TRIVY_CACHE_DIR=$RUNNER_TEMP/trivy-cache" >> "$GITHUB_ENV"
+
       - name: Download release metadata from the successful CI run
         uses: actions/download-artifact@v4
         with:

@@ -59,6 +59,8 @@ public class MeetController {
 	public void delete(@PathVariable Long id) {
 		meetService.delete(id);
 	}
+    @PostMapping("/api/meets/{id}/cancel")
+    public MeetResponse cancel(@PathVariable Long id) { return meetService.cancel(id); }
     @GetMapping("/api/meets/{id}/events")
     public List<EventResponse> events(@PathVariable Long id) { return meetService.get(id).getEvents().stream().map(EventResponse::from).toList(); }
 }

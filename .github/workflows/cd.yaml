@@ -15,7 +15,7 @@ jobs:
     name: Deploy to existing ECS service
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository && vars.AWS_DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 50
     concurrency:
       group: ecs-deploy-${{ github.repository }}-${{ vars.ECS_CLUSTER }}-${{ vars.ECS_SERVICE }}
       cancel-in-progress: false
@@ -23,7 +23,11 @@ jobs:
       AWS_REGION: ${{ vars.AWS_REGION }}
       ECS_CLUSTER: ${{ vars.ECS_CLUSTER }}
       ECS_SERVICE: ${{ vars.ECS_SERVICE }}
+      TRIVY_VERSION: "0.76.2"
     steps:
+      - name: Configure Trivy cache directory
+        run: echo "TRIVY_CACHE_DIR=$RUNNER_TEMP/trivy-cache" >> "$GITHUB_ENV"
+
       - name: Download release metadata from the successful CI run
         uses: actions/download-artifact@v4
         with:
@@ -40,8 +44,8 @@ jobs:
         run: |
           set -euo pipefail
           file=release-metadata/published-images.json
-          if ! jq -e --arg commit "$SOURCE_SHA" '.commit == $commit and (.backend | type == "string") and (.frontend | type == "string") and (.backend | test("@sha256:[a-f0-9]{64}$")) and (.frontend | test("@sha256:[a-f0-9]{64}$"))' "$file" > /dev/null; then
-            echo '::error::Release metadata must match the successful CI commit and contain image digests.'
+          if ! jq -e --arg commit "$SOURCE_SHA" '.commit == $commit and (.backend | type == "string") and (.frontend | type == "string") and (.backend | test("@sha256:[a-f0-9]{64}$")) and (.frontend | test("@sha256:[a-f0-9]{64}$")) and .security.completed == true and .security.policy == "trivy-report-only-v1"' "$file" > /dev/null; then
+            echo '::error::Release metadata must match the successful CI commit, contain image digests, and record completed security reports.'
             exit 1
           fi
           backend_image=$(jq -r '.backend' "$file")
@@ -68,6 +72,40 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+
+      # Only the trusted same-repository main push accepted by the job may supply code.
+      - name: Checkout the verified release scanner
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Install pinned Trivy
+        uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
+        with:
+          version: v${{ env.TRIVY_VERSION }}
+          cache: false
+
+      - name: Authenticate for immutable ECR image scans
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Report vulnerabilities in the exact release digests
+        env:
+          BACKEND_IMAGE: ${{ steps.release.outputs.backend_image }}
+          FRONTEND_IMAGE: ${{ steps.release.outputs.frontend_image }}
+        run: >-
+          python3 scripts/security_scan.py --version "$TRIVY_VERSION" --image-source remote
+          --output artifacts/deployment-security
+          --image "backend=$BACKEND_IMAGE" --image "frontend=$FRONTEND_IMAGE"
+
+      - name: Upload deployment security reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deployment-security-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/deployment-security/
+          if-no-files-found: warn
+          retention-days: 7
 
       # Read the task revision attached to this service, preserving its existing
       # roles, secret references, environment, health checks and logging settings.

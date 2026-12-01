@@ -164,7 +164,7 @@ test.describe("Meet Details CSV export", { tag: "@a11y" }, () => {
     let downloaded = false;
     page.on("download", () => { downloaded = true; });
 
-    await page.getByRole("button", { name: "Cancel" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Cancel", exact: true }).click();
 
     await expect(page.getByRole("dialog")).toBeHidden();
     await expect(page.getByRole("heading", { level: 1, name: "Fall Invitational" })).toBeVisible();

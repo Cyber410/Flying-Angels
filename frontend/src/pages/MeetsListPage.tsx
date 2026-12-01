@@ -1,7 +1,7 @@
 import { useOptionalAuth } from "../auth/authContext";
 // Searches meet date ranges and opens create, edit, and delete dialogs.
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Header from "../components/header";
 import MeetDialog from "../components/MeetDialog";
 import MeetFormDialog from "../components/MeetFormDialog";
@@ -20,6 +20,7 @@ type ActiveDialog =
 export default function MeetsListPage() {
   const auth = useOptionalAuth();
   const canManage = auth ? auth.can("MANAGE_MEETS") : true;
+  const [params] = useSearchParams();
   const [meets, setMeets] = useState<Meet[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -30,7 +31,7 @@ export default function MeetsListPage() {
   const [toDate, setToDate] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [activeDialog, setActiveDialog] = useState<ActiveDialog>(null);
+  const [activeDialog, setActiveDialog] = useState<ActiveDialog>(() => canManage && params.get("action") === "create" ? { type: "create" } : null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const [feedback, setFeedback] = useState("");

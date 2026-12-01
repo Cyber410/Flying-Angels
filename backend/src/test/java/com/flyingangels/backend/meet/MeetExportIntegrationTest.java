@@ -90,6 +90,15 @@ class MeetExportIntegrationTest extends DatabaseIntegrationTest {
         assertFalse(rows.get(0).isMapped("result_id"));
     }
 
+    @Test void exportsNeverIncludeDateOfBirthButKeepAgeGroup() throws Exception {
+        assign(race, ada); result(race, ada, "12.4", "Final");
+        for (var type : MeetExportType.values()) {
+            var row = rows(type).get(0);
+            assertFalse(row.isMapped("date_of_birth"), type + " export must not include date of birth");
+            assertTrue(row.isMapped("age_group"), type + " export keeps the age group");
+        }
+    }
+
     @Test void resultsRetainEveryAttemptIncludingEqualPerformancesAndLabels() throws Exception {
         var heat = result(race, ada, "12.4", "Heat 1"); var finalResult = result(race, ada, "12.4", "Final");
         var attempt = result(jump, ada, "4.85m", "Attempt 2"); assign(jump, bea);
@@ -181,7 +190,7 @@ class MeetExportIntegrationTest extends DatabaseIntegrationTest {
         var row = rows(MeetExportType.RESULTS).get(0);
         for (String column : List.of("meet_name", "meet_location", "event_name", "category_name", "first_name", "last_name", "gender", "result", "result_label"))
             assertTrue(row.get(column).startsWith("'"), column + " must remain literal spreadsheet text");
-        assertEquals("", row.get("date_of_birth")); assertEquals("", row.get("score"));
+        assertFalse(row.isMapped("date_of_birth")); assertEquals("", row.get("score"));
         assertEquals("UNPARSED", row.get("status"));
     }
 

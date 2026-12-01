@@ -10,6 +10,7 @@ function Header() {
   const auth = useOptionalAuth();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const athlete = auth?.session?.user?.role === "ATHLETE";
   const isAthleteDirectory = useMatch("/");
   const isAthleteProfile = useMatch("/athletes/:athleteId");
@@ -18,11 +19,13 @@ function Header() {
   return (
     <header className="site-header">
       <div className="site-header-content">
-        <Link className="site-brand-name" to={athlete ? "/portal" : "/"}>
+        <Link className="site-brand-name" to={auth?.session?.user ? "/dashboard" : "/"}>
           FLYING ANGELS
         </Link>
 
-        <nav className="site-nav" aria-label="Main navigation">
+        <button className="site-menu-toggle" aria-label="Toggle navigation" aria-expanded={menuOpen} aria-controls="main-navigation" onClick={() => setMenuOpen(value => !value)}>☰ Menu</button>
+        <nav id="main-navigation" className={`site-nav${menuOpen ? " site-nav-open" : ""}`} aria-label="Main navigation" onClick={() => setMenuOpen(false)}>
+          {auth?.session?.user && <NavLink to="/dashboard" className="site-nav-link">Dashboard</NavLink>}
           {athlete ? <><NavLink to="/portal" end className="site-nav-link">My Meets</NavLink><NavLink to="/portal/profile" className="site-nav-link">My Profile</NavLink></> : <><Link
             to="/"
             className={`site-nav-link${isAthletesActive ? " active" : ""}`}
@@ -40,7 +43,7 @@ function Header() {
         </nav>
 
         <div className="site-admin">
-          {auth?.session?.user && <NotificationBell role={auth.session.user.role} />}
+          {auth?.session?.user && <NotificationBell />}
           <span className="site-admin-dot"></span>
           <span>{auth?.session?.user?.name ?? "Admin"}</span>
           {auth && <button className="site-signout" disabled={busy} onClick={/* Update busy for the selected action. */ async () => {

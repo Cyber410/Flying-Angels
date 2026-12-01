@@ -1,18 +1,17 @@
-// Labels, times and destination pages for notifications.
-import type { AppNotification, NotificationType } from "../types/notification";
-import type { UserRole } from "../types/auth";
+// Labels, times and safe destinations for notifications.
+import type { AppNotification } from "../types/notification";
 
-const TYPE_LABELS: Record<NotificationType, string> = {
+const TYPE_LABELS: Record<string, string> = {
   NOMINATION: "Nomination",
   PROGRAM_PUBLISHED: "Program published",
   ASSIGNMENT_CHANGED: "Events changed",
   MEET_CANCELLED: "Meet cancelled",
   AVAILABILITY_REMINDER: "Availability reminder",
+  AVAILABILITY_RESPONSE: "Availability response",
   PARTICIPATION_REMINDER: "Participation reminder",
-  STAFF_ALERT: "Staff alert",
 };
 
-export function notificationTypeLabel(type: NotificationType): string {
+export function notificationTypeLabel(type: string): string {
   return TYPE_LABELS[type] ?? "Notification";
 }
 
@@ -25,18 +24,12 @@ export function notificationTime(iso: string): string {
   });
 }
 
-// Page to open for a notification, or null when there is nowhere to go.
-export function notificationPath(notification: AppNotification, role: UserRole | undefined): string | null {
-  const destination = notification.destination;
-  if (!destination) return null;
-  if (role === "ATHLETE") {
-    // Athletes only have their portal pages.
-    return "/portal";
-  }
-  if (destination.kind === "AVAILABILITY") return "/availability";
-  return destination.meetId ? `/meets/${destination.meetId}` : null;
+// The server picks the page for the recipient's role. Only local app paths are followed,
+// and the destination page still checks access itself.
+export function notificationPath(notification: AppNotification): string | null {
+  const path = notification.destination;
+  if (!path || !path.startsWith("/") || path.startsWith("//")) return null;
+  return path;
 }
 
-export function notificationsPagePath(role: UserRole | undefined): string {
-  return role === "ATHLETE" ? "/portal/notifications" : "/notifications";
-}
+export const NOTIFICATIONS_PAGE = "/notifications";

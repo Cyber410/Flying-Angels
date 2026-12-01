@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "../components/header";
-import { useOptionalAuth } from "../auth/authContext";
 import {
   announceNotificationsChanged, deleteNotification, getNotifications, markAllNotificationsRead,
   restoreNotification, setNotificationRead,
@@ -19,12 +18,12 @@ const PAGE_SIZE = 20;
 type Undo = { notification: AppNotification; index: number };
 
 export default function NotificationsPage() {
-  const role = useOptionalAuth()?.session?.user?.role;
   const navigate = useNavigate();
   const [filter, setFilter] = useState<NotificationFilter>("ALL");
   const [items, setItems] = useState<AppNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
-  const [cursor, setCursor] = useState<string | null>(null);
+  const [page, setPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
@@ -37,8 +36,8 @@ export default function NotificationsPage() {
   // Load the first page whenever the filter changes or a refresh is requested.
   useEffect(() => {
     const controller = new AbortController();
-    getNotifications({ filter, limit: PAGE_SIZE }, controller.signal)
-      .then(list => { if (!controller.signal.aborted) { setItems(list.items); setUnreadCount(list.unreadCount); setCursor(list.nextCursor); setLoading(false); } })
+    getNotifications({ filter, page: 0, size: PAGE_SIZE }, controller.signal)
+      .then(list => { if (!controller.signal.aborted) { setItems(list.content); setUnreadCount(list.unreadCount); setPage(list.page); setTotalPages(list.totalPages); setLoading(false); } })
       .catch(failure => { if (!controller.signal.aborted) { setError(failure instanceof Error ? failure.message : "Unable to load notifications."); setLoading(false); } });
     return () => controller.abort();
   }, [filter, revision]);
@@ -51,11 +50,12 @@ export default function NotificationsPage() {
   }
 
   async function loadMore() {
-    if (!cursor) return;
+    if (page + 1 >= totalPages) return;
     setLoadingMore(true);
     try {
-      const list = await getNotifications({ filter, limit: PAGE_SIZE, cursor });
-      setItems(current => [...current, ...list.items]); setCursor(list.nextCursor); setUnreadCount(list.unreadCount);
+      const list = await getNotifications({ filter, page: page + 1, size: PAGE_SIZE });
+      setItems(current => [...current, ...list.content.filter(item => !current.some(existing => existing.id === item.id))]);
+      setPage(list.page); setTotalPages(list.totalPages); setUnreadCount(list.unreadCount);
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Unable to load more notifications.");
     } finally { setLoadingMore(false); }
@@ -64,7 +64,7 @@ export default function NotificationsPage() {
   // Opening an unread item marks it read; an already-read item stays read and the count does not change.
   async function open(notification: AppNotification) {
     if (!notification.readAt) await toggleRead(notification, true);
-    const path = notificationPath(notification, role);
+    const path = notificationPath(notification);
     if (!path) { setNotice("This item is no longer available."); return; }
     navigate(path);
   }
@@ -122,16 +122,16 @@ export default function NotificationsPage() {
     window.clearTimeout(undoTimer.current);
     setUndo(null);
     try {
-      const restored = await restoreNotification(notification.id);
-      if (filter === "ALL" || !restored.readAt) setItems(current => insertAt(current, restored, index));
-      if (!restored.readAt) setUnreadCount(count => count + 1);
+      await restoreNotification(notification.id);
+      if (filter === "ALL" || !notification.readAt) setItems(current => insertAt(current, notification, index));
+      if (!notification.readAt) setUnreadCount(count => count + 1);
       announceNotificationsChanged();
     } catch (failure) {
       setNotice(failure instanceof Error ? failure.message : "The notification can no longer be restored.");
     }
   }
 
-  const emptyMessage = filter === "UNREAD" ? "All notifications read." : "You have no notifications.";
+  const emptyMessage = filter === "UNREAD" ? "All notifications have been read." : "No notifications yet.";
 
   return <div><Header /><main className="users-container">
     <div className="users-heading">
@@ -175,7 +175,7 @@ export default function NotificationsPage() {
           ))}
         </ul>}
 
-    {!loading && !error && cursor && <div className="notifications-more">
+    {!loading && !error && page + 1 < totalPages && <div className="notifications-more">
       <button className="auth-button" disabled={loadingMore} onClick={() => void loadMore()}>{loadingMore ? "Loading…" : "Load more"}</button>
     </div>}
 

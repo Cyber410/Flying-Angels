@@ -2,6 +2,10 @@
 
 Create AWS infrastructure once. After that, merge application changes into `main` and GitHub Actions updates the existing ECS service automatically. The pipeline does not merge pull requests, create infrastructure, recreate the database, or import CSV data.
 
+For a comparison of VM/Compose, Swarm, ECS/Fargate and Kubernetes hosting, including budget assumptions and recurring charges, see [deployment options and cost analysis](deployment-options-and-costs.md).
+
+For how the current two-container Fargate task can scale, shared-session prerequisites, autoscaling trial settings and verification steps, see [scaling the ECS/Fargate deployment](ecs-scaling.md).
+
 | Event | Behavior |
 | --- | --- |
 | PR into `development` or `main` | Build and test only |

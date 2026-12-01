@@ -79,6 +79,8 @@ The run's `verification-<run-id>-<attempt>` artifact contains `published-images.
 
 ## Verification sequence
 
+CI generates Trivy vulnerability reports for the repository and both built images, plus CycloneDX image SBOMs. Findings at every severity, including unfixed High/Critical vulnerabilities, are report-only and do not block publishing or deployment. Scanner failures or incomplete reports still fail the run. Download the `verification-<run-id>-<attempt>` artifact and open `artifacts/security/summary.md` or the detailed JSON reports. CD also scans the exact release digests and uploads a separate `deployment-security-<run-id>-<attempt>` artifact.
+
 1. Install frontend dependencies using the committed lockfile; run lint and type checks.
 2. Run backend unit tests (`-Punit-tests`), which compile the Java sources.
 3. Run frontend unit tests.

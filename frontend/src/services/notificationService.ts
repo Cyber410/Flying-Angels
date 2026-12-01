@@ -5,20 +5,21 @@ import { checkResponse } from "./apiResponse";
 import type { AppNotification, NotificationFilter, NotificationList } from "../types/notification";
 
 // Lets the bell and the Notifications page refresh each other after a change.
-export const NOTIFICATIONS_CHANGED = "academy:notifications-changed";
+// Same event the dashboard feed uses, so every view stays in step.
+export const NOTIFICATIONS_CHANGED = "academy:notifications-updated";
 
 export function announceNotificationsChanged(): void {
   window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED));
 }
 
-// GET /api/notifications?filter=ALL|UNREAD&limit=5&cursor=...
+// GET /api/notifications?filter=ALL|UNREAD&page=0&size=20
 export async function getNotifications(
-  options: { filter?: NotificationFilter; limit?: number; cursor?: string | null } = {},
+  options: { filter?: NotificationFilter; page?: number; size?: number } = {},
   signal?: AbortSignal,
 ): Promise<NotificationList> {
-  const params = new URLSearchParams({ filter: options.filter ?? "ALL" });
-  if (options.limit) params.set("limit", String(options.limit));
-  if (options.cursor) params.set("cursor", options.cursor);
+  const params = new URLSearchParams({
+    filter: options.filter ?? "ALL", page: String(options.page ?? 0), size: String(options.size ?? 20),
+  });
   const response = await apiFetch(`/api/notifications?${params}`, { signal });
   await checkResponse(response, "Unable to load notifications.");
   return response.json();

@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import NotificationBell from "./NotificationBell";
 import { getNotifications, getUnreadCount, setNotificationRead } from "../services/notificationService";
-import { buildNotification } from "../test/notificationTestData";
+import { buildNotification, inbox } from "../test/notificationTestData";
 
 vi.mock("../services/notificationService", async importOriginal => ({
   ...(await importOriginal<typeof import("../services/notificationService")>()),
@@ -15,10 +15,10 @@ vi.mock("../services/notificationService", async importOriginal => ({
 
 beforeEach(() => vi.resetAllMocks());
 
-function renderBell(role: "ADMIN" | "ATHLETE" = "ADMIN") {
+function renderBell() {
   return render(
     <MemoryRouter initialEntries={["/"]}>
-      <NotificationBell role={role} />
+      <NotificationBell />
       <Routes>
         <Route path="/" element={<p>Home</p>} />
         <Route path="/meets/:meetId" element={<p>Meet page</p>} />
@@ -33,7 +33,7 @@ describe("notification bell", () => {
   it("shows the unread count and the five newest notifications", async () => {
     const items = Array.from({ length: 8 }, (_, index) => buildNotification({ id: index + 1, title: `Notification ${index + 1}` }));
     vi.mocked(getUnreadCount).mockResolvedValue(8);
-    vi.mocked(getNotifications).mockResolvedValue({ items, unreadCount: 8, nextCursor: "next" });
+    vi.mocked(getNotifications).mockResolvedValue(inbox(items, 8, 2));
     renderBell();
 
     const bell = await screen.findByRole("button", { name: "Notifications, 8 unread" });
@@ -43,12 +43,12 @@ describe("notification bell", () => {
     expect(await within(dropdown).findAllByRole("button")).toHaveLength(5);
     expect(within(dropdown).getByText("Notification 1")).toBeInTheDocument();
     expect(within(dropdown).queryByText("Notification 6")).not.toBeInTheDocument();
-    expect(getNotifications).toHaveBeenCalledWith({ filter: "ALL", limit: 5 }, expect.anything());
+    expect(getNotifications).toHaveBeenCalledWith({ filter: "ALL", size: 5 }, expect.anything());
   });
 
   it("marks an unread notification read and opens its meet", async () => {
     vi.mocked(getUnreadCount).mockResolvedValue(1);
-    vi.mocked(getNotifications).mockResolvedValue({ items: [buildNotification()], unreadCount: 1, nextCursor: null });
+    vi.mocked(getNotifications).mockResolvedValue(inbox([buildNotification()], 1));
     vi.mocked(setNotificationRead).mockResolvedValue(buildNotification({ readAt: "2026-12-01T15:00:00Z" }));
     renderBell();
 
@@ -61,7 +61,7 @@ describe("notification bell", () => {
 
   it("keeps an already-read notification read when opened", async () => {
     vi.mocked(getUnreadCount).mockResolvedValue(0);
-    vi.mocked(getNotifications).mockResolvedValue({ items: [buildNotification({ readAt: "2026-12-01T15:00:00Z" })], unreadCount: 0, nextCursor: null });
+    vi.mocked(getNotifications).mockResolvedValue(inbox([buildNotification({ readAt: "2026-12-01T15:00:00Z" })], 0));
     renderBell();
 
     await userEvent.click(await screen.findByRole("button", { name: "Notifications" }));
@@ -71,19 +71,30 @@ describe("notification bell", () => {
     expect(await screen.findByText("Meet page")).toBeInTheDocument();
   });
 
-  it("sends athletes to their portal, not to staff pages", async () => {
+  it("follows the page the server chose, such as the athlete portal", async () => {
     vi.mocked(getUnreadCount).mockResolvedValue(0);
-    vi.mocked(getNotifications).mockResolvedValue({ items: [buildNotification({ readAt: "2026-12-01T15:00:00Z" })], unreadCount: 0, nextCursor: null });
-    renderBell("ATHLETE");
+    vi.mocked(getNotifications).mockResolvedValue(inbox([buildNotification({ readAt: "2026-12-01T15:00:00Z", destination: "/portal" })], 0));
+    renderBell();
 
     await userEvent.click(await screen.findByRole("button", { name: "Notifications" }));
     await userEvent.click(await screen.findByRole("button", { name: /You were nominated/ }));
     expect(await screen.findByText("Portal page")).toBeInTheDocument();
   });
 
+  it("never follows a destination outside the app", async () => {
+    vi.mocked(getUnreadCount).mockResolvedValue(0);
+    vi.mocked(getNotifications).mockResolvedValue(inbox([buildNotification({ readAt: "x", destination: "//evil.example" })], 0));
+    renderBell();
+
+    await userEvent.click(await screen.findByRole("button", { name: "Notifications" }));
+    await userEvent.click(await screen.findByRole("button", { name: /You were nominated/ }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("This item is no longer available.");
+    expect(screen.getByText("Home")).toBeInTheDocument();
+  });
+
   it("shows a message when the linked content is no longer available", async () => {
     vi.mocked(getUnreadCount).mockResolvedValue(0);
-    vi.mocked(getNotifications).mockResolvedValue({ items: [buildNotification({ readAt: "x", destination: null })], unreadCount: 0, nextCursor: null });
+    vi.mocked(getNotifications).mockResolvedValue(inbox([buildNotification({ readAt: "x", destination: null })], 0));
     renderBell();
 
     await userEvent.click(await screen.findByRole("button", { name: "Notifications" }));
@@ -94,12 +105,12 @@ describe("notification bell", () => {
 
   it("shows an empty state and hides the count when there are no notifications", async () => {
     vi.mocked(getUnreadCount).mockResolvedValue(0);
-    vi.mocked(getNotifications).mockResolvedValue({ items: [], unreadCount: 0, nextCursor: null });
+    vi.mocked(getNotifications).mockResolvedValue(inbox([], 0));
     renderBell();
 
     const bell = await screen.findByRole("button", { name: "Notifications" });
     await userEvent.click(bell);
-    expect(await screen.findByText("You have no notifications.")).toBeInTheDocument();
+    expect(await screen.findByText("No notifications yet.")).toBeInTheDocument();
   });
 
   it("hides the count quietly if the notification API is unavailable", async () => {
@@ -111,7 +122,7 @@ describe("notification bell", () => {
 
   it("closes with Escape and opens View all", async () => {
     vi.mocked(getUnreadCount).mockResolvedValue(0);
-    vi.mocked(getNotifications).mockResolvedValue({ items: [], unreadCount: 0, nextCursor: null });
+    vi.mocked(getNotifications).mockResolvedValue(inbox([], 0));
     renderBell();
 
     await userEvent.click(await screen.findByRole("button", { name: "Notifications" }));

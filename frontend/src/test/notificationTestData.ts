@@ -1,4 +1,4 @@
-import type { AppNotification } from "../types/notification";
+import type { AppNotification, NotificationList } from "../types/notification";
 
 // Fictional notifications for component tests.
 export function buildNotification(overrides: Partial<AppNotification> = {}): AppNotification {
@@ -9,7 +9,12 @@ export function buildNotification(overrides: Partial<AppNotification> = {}): App
     message: "Please confirm your availability.",
     createdAt: "2026-12-01T14:00:00Z",
     readAt: null,
-    destination: { kind: "MEET", meetId: 2 },
+    destination: "/meets/2",
     ...overrides,
   };
+}
+
+// Wraps notifications in the backend's Inbox shape.
+export function inbox(content: AppNotification[], unreadCount = content.filter(item => !item.readAt).length, totalPages = 1, page = 0): NotificationList {
+  return { content, unreadCount, totalElements: content.length, totalPages, page };
 }

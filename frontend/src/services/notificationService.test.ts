@@ -11,17 +11,17 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 
 // The server takes the recipient from the session, so no user ID is ever sent.
 it("requests the five newest notifications without a user ID", async () => {
-  vi.mocked(apiFetch).mockResolvedValue(json({ items: [], unreadCount: 0, nextCursor: null }));
-  await getNotifications({ filter: "ALL", limit: 5 });
+  vi.mocked(apiFetch).mockResolvedValue(json({ content: [], unreadCount: 0, totalElements: 0, totalPages: 0, page: 0 }));
+  await getNotifications({ filter: "ALL", size: 5 });
   const url = vi.mocked(apiFetch).mock.calls[0][0];
-  expect(url).toBe("/api/notifications?filter=ALL&limit=5");
+  expect(url).toBe("/api/notifications?filter=ALL&page=0&size=5");
   expect(url).not.toMatch(/user/i);
 });
 
-it("passes the Unread filter and the paging cursor", async () => {
-  vi.mocked(apiFetch).mockResolvedValue(json({ items: [], unreadCount: 0, nextCursor: null }));
-  await getNotifications({ filter: "UNREAD", limit: 20, cursor: "abc" });
-  expect(vi.mocked(apiFetch).mock.calls[0][0]).toBe("/api/notifications?filter=UNREAD&limit=20&cursor=abc");
+it("passes the Unread filter and the page number", async () => {
+  vi.mocked(apiFetch).mockResolvedValue(json({ content: [], unreadCount: 0, totalElements: 0, totalPages: 0, page: 2 }));
+  await getNotifications({ filter: "UNREAD", page: 2, size: 20 });
+  expect(vi.mocked(apiFetch).mock.calls[0][0]).toBe("/api/notifications?filter=UNREAD&page=2&size=20");
 });
 
 it("reads the unread count", async () => {

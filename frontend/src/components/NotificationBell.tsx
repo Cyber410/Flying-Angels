@@ -5,13 +5,12 @@ import {
   announceNotificationsChanged, getNotifications, getUnreadCount, NOTIFICATIONS_CHANGED, setNotificationRead,
 } from "../services/notificationService";
 import type { AppNotification } from "../types/notification";
-import type { UserRole } from "../types/auth";
-import { notificationPath, notificationsPagePath, notificationTime, notificationTypeLabel } from "../utils/notificationDisplay";
+import { NOTIFICATIONS_PAGE, notificationPath, notificationTime, notificationTypeLabel } from "../utils/notificationDisplay";
 import "./NotificationBell.css";
 
 const REFRESH_MS = 60_000;
 
-export default function NotificationBell({ role }: { role: UserRole | undefined }) {
+export default function NotificationBell() {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [count, setCount] = useState(0);
@@ -42,8 +41,8 @@ export default function NotificationBell({ role }: { role: UserRole | undefined 
   useEffect(() => {
     if (!open) return;
     const controller = new AbortController();
-    getNotifications({ filter: "ALL", limit: 5 }, controller.signal)
-      .then(list => { if (!controller.signal.aborted) { setItems(list.items.slice(0, 5)); setCount(list.unreadCount); } })
+    getNotifications({ filter: "ALL", size: 5 }, controller.signal)
+      .then(list => { if (!controller.signal.aborted) { setItems(list.content.slice(0, 5)); setCount(list.unreadCount); } })
       .catch(failure => { if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : "Unable to load notifications."); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
@@ -65,7 +64,7 @@ export default function NotificationBell({ role }: { role: UserRole | undefined 
       try { await setNotificationRead(notification.id, true); announceNotificationsChanged(); }
       catch { /* Still navigate; the count reconciles on the next refresh. */ }
     }
-    const path = notificationPath(notification, role);
+    const path = notificationPath(notification);
     if (!path) { setMessage("This item is no longer available."); return; }
     setOpen(false);
     navigate(path);
@@ -93,7 +92,7 @@ export default function NotificationBell({ role }: { role: UserRole | undefined 
           {message && <p className="notification-message" role="alert">{message}</p>}
           {loading ? <p className="notification-empty" role="status">Loading…</p>
             : error ? <p className="notification-message" role="alert">{error}</p>
-            : items.length === 0 ? <p className="notification-empty">You have no notifications.</p>
+            : items.length === 0 ? <p className="notification-empty">No notifications yet.</p>
             : <ul className="notification-dropdown-list">
                 {items.map(item => (
                   <li key={item.id}>
@@ -105,7 +104,7 @@ export default function NotificationBell({ role }: { role: UserRole | undefined 
                   </li>
                 ))}
               </ul>}
-          <Link className="notification-view-all" to={notificationsPagePath(role)} onClick={() => setOpen(false)}>View all notifications</Link>
+          <Link className="notification-view-all" to={NOTIFICATIONS_PAGE} onClick={() => setOpen(false)}>View all notifications</Link>
         </div>
       )}
     </div>

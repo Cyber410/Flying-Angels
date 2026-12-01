@@ -1,33 +1,21 @@
-// In-app notifications (UC-14). Matches the API in docs/diagrams/15-in-app-notifications.svg.
-export type NotificationType =
-  | "NOMINATION"
-  | "PROGRAM_PUBLISHED"
-  | "ASSIGNMENT_CHANGED"
-  | "MEET_CANCELLED"
-  | "AVAILABILITY_REMINDER"
-  | "PARTICIPATION_REMINDER"
-  | "STAFF_ALERT";
-
+// In-app notifications (UC-14). Matches NotificationService.Item / Inbox in the backend.
 export type NotificationFilter = "ALL" | "UNREAD";
-
-// Where a notification leads. The page is chosen by the frontend for the user's role.
-export type NotificationDestination = {
-  kind: "MEET" | "PROGRAM" | "AVAILABILITY" | "SCHEDULE";
-  meetId: number | null;
-};
 
 export type AppNotification = {
   id: number;
-  type: NotificationType;
+  type: string;
   title: string;
   message: string;
+  // Local page path chosen by the server for this recipient, e.g. "/meets/2" or "/portal".
+  destination: string | null;
   createdAt: string;
   readAt: string | null;
-  destination: NotificationDestination | null;
 };
 
 export type NotificationList = {
-  items: AppNotification[];
+  content: AppNotification[];
   unreadCount: number;
-  nextCursor: string | null;
+  totalElements: number;
+  totalPages: number;
+  page: number;
 };

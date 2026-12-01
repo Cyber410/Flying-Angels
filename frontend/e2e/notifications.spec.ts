@@ -5,11 +5,11 @@ import { expectNoSeriousA11yViolations } from "./a11y.ts";
 import { mockSession } from "./helpers.ts";
 
 type Item = { id: number; type: string; title: string; message: string; createdAt: string; readAt: string | null;
-  destination: { kind: string; meetId: number | null } | null };
+  destination: string | null };
 
 const fixtures = (): Item[] => [
-  { id: 1, type: "NOMINATION", title: "Nominated for Winter Demo Meet", message: "Please confirm your availability.", createdAt: "2026-12-01T14:00:00Z", readAt: null, destination: { kind: "MEET", meetId: 2 } },
-  { id: 2, type: "PROGRAM_PUBLISHED", title: "Program published for Winter Demo Meet", message: "The schedule is ready.", createdAt: "2026-11-30T14:00:00Z", readAt: "2026-11-30T15:00:00Z", destination: { kind: "PROGRAM", meetId: 2 } },
+  { id: 1, type: "NOMINATION", title: "Nominated for Winter Demo Meet", message: "Please confirm your availability.", createdAt: "2026-12-01T14:00:00Z", readAt: null, destination: "/meets/2" },
+  { id: 2, type: "PROGRAM_PUBLISHED", title: "Program published for Winter Demo Meet", message: "The schedule is ready.", createdAt: "2026-11-30T14:00:00Z", readAt: "2026-11-30T15:00:00Z", destination: "/meets/2" },
 ];
 
 // A small in-memory notification API for one test.
@@ -37,8 +37,8 @@ async function mockNotifications(page: Page, start: Item[] = fixtures()) {
   await page.route(/\/api\/notifications\?/, route => {
     const url = new URL(route.request().url());
     const list = url.searchParams.get("filter") === "UNREAD" ? items.filter(item => !item.readAt) : items;
-    const limit = Number(url.searchParams.get("limit") ?? 20);
-    return route.fulfill({ json: { items: list.slice(0, limit), unreadCount: unread(), nextCursor: null } });
+    const size = Number(url.searchParams.get("size") ?? 20);
+    return route.fulfill({ json: { content: list.slice(0, size), unreadCount: unread(), totalElements: list.length, totalPages: 1, page: 0 } });
   });
 }
 
@@ -73,7 +73,7 @@ test("Notifications page filters, marks read and marks all read", async ({ page 
   await expect(page.getByText("Program published for Winter Demo Meet")).toBeHidden();
 
   await page.getByRole("button", { name: "Mark all as read" }).click();
-  await expect(page.getByText("All notifications read.")).toBeVisible();
+  await expect(page.getByText("All notifications have been read.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Notifications", exact: true })).toBeVisible();
 });
 
@@ -92,7 +92,7 @@ test("delete removes at once and Undo restores the notification", async ({ page 
 test("empty state when the user has no notifications", async ({ page }) => {
   await mockSession(page, "ATHLETE");
   await mockNotifications(page, []);
-  await page.goto("/portal/notifications");
-  await expect(page.getByText("You have no notifications.")).toBeVisible();
+  await page.goto("/notifications");
+  await expect(page.getByText("No notifications yet.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Notifications", exact: true })).toBeVisible();
 });

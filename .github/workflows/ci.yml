@@ -91,6 +91,23 @@ jobs:
           cache: maven
           cache-dependency-path: backend/pom.xml
 
+      - name: Download and verify Maven with retries
+        working-directory: backend
+        env:
+          MVNW_VERBOSE: 'true'
+        run: |
+          for attempt in 1 2 3; do
+            if bash mvnw -B --version; then
+              exit 0
+            fi
+            if [[ "$attempt" == 3 ]]; then
+              echo '::error::Maven wrapper download failed after three attempts. See download output above.'
+              exit 1
+            fi
+            echo "::warning::Maven wrapper initialization failed (attempt $attempt/3); retrying."
+            sleep "$((attempt * 5))"
+          done
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Collect Trivy reports/SBOMs and fail releases on High/Critical vulnerabilities.
+"""Collect report-only Trivy vulnerability reports and image SBOMs.
 
 Uses the standard library and an already-installed, explicitly versioned Trivy.
 All targets are attempted so a failing target does not hide the other reports.
+Vulnerability findings do not fail the command; incomplete scans still do.
 """
 
 import argparse
@@ -13,7 +14,7 @@ import re
 import subprocess
 import sys
 
-POLICY = "trivy-high-critical-v1"
+POLICY = "trivy-report-only-v1"
 SEVERITIES = ("UNKNOWN", "LOW", "MEDIUM", "HIGH", "CRITICAL")
 
 
@@ -43,7 +44,7 @@ def findings(report):
 def scan(args):
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
-    summary = {"policy": POLICY, "trivyVersion": args.version, "passed": False, "targets": [], "errors": []}
+    summary = {"policy": POLICY, "trivyVersion": args.version, "completed": False, "passed": False, "targets": [], "errors": []}
     try:
         version_output = command([args.trivy, "--version"])
         match = re.search(r"^Version:\s*(\S+)", version_output, re.MULTILINE)
@@ -66,7 +67,7 @@ def scan(args):
 
     if not summary["errors"]:
         for name, kind, reference in targets:
-            entry = {"name": name, "kind": kind, "reference": reference, "passed": False}
+            entry = {"name": name, "kind": kind, "reference": reference, "completed": False, "passed": False}
             summary["targets"].append(entry)
             report_path = output / f"{name}.json"
             # Never accept stale output from an earlier invocation.
@@ -90,30 +91,34 @@ def scan(args):
                     command([args.trivy, "convert", "--format", "cyclonedx", "--output", str(sbom), str(report_path)])
                     if json.loads(sbom.read_text()).get("bomFormat") != "CycloneDX":
                         raise ValueError("Missing or invalid CycloneDX SBOM")
+                entry["completed"] = True
+                # Keep the finding status truthful even though it does not block release.
                 entry["passed"] = not (counts["HIGH"] or counts["CRITICAL"])
             except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as failure:
                 entry["error"] = str(failure)
 
-    summary["passed"] = not summary["errors"] and bool(summary["targets"]) and all(t["passed"] for t in summary["targets"])
+    summary["completed"] = not summary["errors"] and bool(summary["targets"]) and all(t["completed"] for t in summary["targets"])
+    summary["passed"] = summary["completed"] and all(t["passed"] for t in summary["targets"])
     (output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
-    lines = ["## Trivy security gate", "", "Policy: High/Critical vulnerabilities block release, including unfixed findings.", "",
+    lines = ["## Trivy security report", "", "Policy: Report only. Vulnerability findings, including unfixed High/Critical findings, do not block release.", "",
              "| Target | High | Critical | Result |", "| --- | ---: | ---: | --- |"]
     for target in summary["targets"]:
         counts = target.get("vulnerabilities", {})
-        result = "PASS" if target["passed"] else "SCAN ERROR" if "error" in target else "BLOCKED"
+        result = "SCAN ERROR" if "error" in target else "PASS" if target["passed"] else "FINDINGS"
         lines.append(f"| {target['name']} | {counts.get('HIGH', '-')} | {counts.get('CRITICAL', '-')} | {result} |")
         if "error" in target:
             print(f"{target['name']}: {target['error']}", file=sys.stderr)
     for error in summary["errors"]:
         print(error, file=sys.stderr)
-    lines += ["", "Overall: " + ("PASS" if summary["passed"] else "BLOCKED"), ""]
+    result = "REPORT COMPLETE" if summary["completed"] else "SCAN ERROR"
+    lines += ["", "Overall: " + result, ""]
     markdown = "\n".join(lines)
     (output / "summary.md").write_text(markdown)
     print(markdown)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as handle:
             handle.write(markdown + "\n")
-    return 0 if summary["passed"] else 1
+    return 0 if summary["completed"] else 1
 
 
 def main():

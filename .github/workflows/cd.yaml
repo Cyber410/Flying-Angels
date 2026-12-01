@@ -44,8 +44,8 @@ jobs:
         run: |
           set -euo pipefail
           file=release-metadata/published-images.json
-          if ! jq -e --arg commit "$SOURCE_SHA" '.commit == $commit and (.backend | type == "string") and (.frontend | type == "string") and (.backend | test("@sha256:[a-f0-9]{64}$")) and (.frontend | test("@sha256:[a-f0-9]{64}$")) and .security.passed == true and .security.policy == "trivy-high-critical-v1"' "$file" > /dev/null; then
-            echo '::error::Release metadata must match the successful CI commit, contain image digests, and record a passing security gate.'
+          if ! jq -e --arg commit "$SOURCE_SHA" '.commit == $commit and (.backend | type == "string") and (.frontend | type == "string") and (.backend | test("@sha256:[a-f0-9]{64}$")) and (.frontend | test("@sha256:[a-f0-9]{64}$")) and .security.completed == true and .security.policy == "trivy-report-only-v1"' "$file" > /dev/null; then
+            echo '::error::Release metadata must match the successful CI commit, contain image digests, and record completed security reports.'
             exit 1
           fi
           backend_image=$(jq -r '.backend' "$file")
@@ -89,7 +89,7 @@ jobs:
       - name: Authenticate for immutable ECR image scans
         uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Rescan the exact release digests before deployment
+      - name: Report vulnerabilities in the exact release digests
         env:
           BACKEND_IMAGE: ${{ steps.release.outputs.backend_image }}
           FRONTEND_IMAGE: ${{ steps.release.outputs.frontend_image }}

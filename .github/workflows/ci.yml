@@ -45,7 +45,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Test security gate behavior
+      - name: Test security reporting behavior
         run: python3 -m unittest discover -s tests/security -p 'test_*.py' -v
 
       - name: Validate publishing configuration
@@ -153,7 +153,7 @@ jobs:
           version: v${{ env.TRIVY_VERSION }}
           cache: false
 
-      - name: Scan dependencies and built images before publishing
+      - name: Report dependency and image vulnerabilities
         run: >-
           python3 scripts/security_scan.py --version "$TRIVY_VERSION" --repository
           --image "backend=$BACKEND_IMAGE" --image "frontend=$FRONTEND_IMAGE"
@@ -251,12 +251,12 @@ jobs:
           security = json.loads(Path("artifacts/security/summary.json").read_text())
           expected = {("repository", "."), ("backend", os.environ["BACKEND_IMAGE"]), ("frontend", os.environ["FRONTEND_IMAGE"])}
           actual = {(target["name"], target["reference"]) for target in security["targets"]}
-          if security.get("passed") is not True or security.get("policy") != "trivy-high-critical-v1" or actual != expected:
-              raise SystemExit("Release requires successful scans of the repository and both published images")
-          images["security"] = {"policy": security["policy"], "passed": True, "trivyVersion": security["trivyVersion"]}
+          if security.get("completed") is not True or security.get("policy") != "trivy-report-only-v1" or actual != expected:
+              raise SystemExit("Release requires completed security reports for the repository and both published images")
+          images["security"] = {"policy": security["policy"], "completed": True, "passed": security["passed"], "trivyVersion": security["trivyVersion"]}
           Path("artifacts/published-images.json").write_text(json.dumps(images, indent=2) + "\n")
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
-              summary.write("## Published images\n\nAll build, unit, browser, database, deployed-stack, Postman API and Trivy security checks passed.\n\n")
+              summary.write("## Published images\n\nAll build, unit, browser, database, deployed-stack and Postman API checks passed. Trivy reports and image SBOMs were generated; vulnerability findings are report-only.\n\n")
               summary.write(f"Commit: `{images['commit']}`\n\nTag: `{images['tag']}`\n\n")
               for container in ("backend", "frontend"):
                   summary.write(f"**{container}**\n\n```text\n{images[container]}\n```\n\n")

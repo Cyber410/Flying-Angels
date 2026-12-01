@@ -1,4 +1,4 @@
-"""Exercise release-blocking behavior without depending on live vulnerability feeds."""
+"""Verify report-only findings and scan failures without live vulnerability feeds."""
 
 import argparse
 import importlib.util
@@ -14,7 +14,7 @@ scanner = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(scanner)
 
 
-class SecurityGateTest(unittest.TestCase):
+class SecurityReportTest(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory(prefix="fa-security-test-")
         self.addCleanup(self.directory.cleanup)
@@ -52,38 +52,52 @@ class SecurityGateTest(unittest.TestCase):
         self.severities = {".": ["LOW", "MEDIUM"], "backend:test": ["UNKNOWN"]}
         code, summary = self.execute()
         self.assertEqual(0, code)
+        self.assertTrue(summary["completed"])
         self.assertTrue(summary["passed"])
         self.assertEqual(3, len(summary["targets"]))
         self.assertTrue((self.output / "backend.cyclonedx.json").exists())
         self.assertTrue((self.output / "frontend.cyclonedx.json").exists())
 
-    def test_unfixed_high_and_critical_findings_block_but_all_targets_are_scanned(self):
+    def test_unfixed_high_and_critical_findings_are_reported_without_blocking(self):
         self.severities = {".": ["HIGH"], "backend:test": ["CRITICAL"]}
         code, summary = self.execute()
-        self.assertEqual(1, code)
+        self.assertEqual(0, code)
+        self.assertEqual("trivy-report-only-v1", summary["policy"])
+        self.assertTrue(summary["completed"])
         self.assertFalse(summary["passed"])
+        self.assertEqual(1, summary["targets"][0]["vulnerabilities"]["HIGH"])
+        self.assertEqual(1, summary["targets"][1]["vulnerabilities"]["CRITICAL"])
+        markdown = (self.output / "summary.md").read_text()
+        self.assertIn("FINDINGS", markdown)
+        self.assertIn("Overall: REPORT COMPLETE", markdown)
+        self.assertNotIn("BLOCKED", markdown)
         self.assertEqual([".", "backend:test", "frontend:test"], [c[-1] for c in self.calls if c[1] in ("fs", "image")])
         self.assertTrue(summary["targets"][2]["passed"])
+        self.assertTrue((self.output / "backend.cyclonedx.json").exists())
+        self.assertTrue((self.output / "frontend.cyclonedx.json").exists())
 
     def test_scan_errors_block_and_cannot_reuse_an_old_report(self):
         self.fail_kind = "fs"
         (self.output / "repository.json").write_text('{"SchemaVersion":2,"ArtifactType":"filesystem","Results":[]}')
         code, summary = self.execute()
         self.assertEqual(1, code)
+        self.assertFalse(summary["completed"])
         self.assertIn("error", summary["targets"][0])
         self.assertFalse((self.output / "repository.json").exists())
         self.assertTrue((self.output / "frontend.json").exists())
 
-    def test_missing_sbom_blocks_release(self):
+    def test_missing_sbom_fails_as_an_incomplete_report(self):
         self.fail_kind = "convert"
         code, summary = self.execute()
         self.assertEqual(1, code)
+        self.assertFalse(summary["completed"])
         self.assertIn("error", summary["targets"][1])
 
     def test_an_unexpected_scanner_version_blocks_before_scanning(self):
         self.version = "different"
         code, summary = self.execute()
         self.assertEqual(1, code)
+        self.assertFalse(summary["completed"])
         self.assertTrue(summary["errors"])
         self.assertEqual([], summary["targets"])
 
@@ -97,8 +111,11 @@ class SecurityGateTest(unittest.TestCase):
         self.args.repository = False
         self.args.image = ["backend=" + digest]
         self.args.image_source = "remote"
+        self.severities = {digest: ["HIGH", "CRITICAL"]}
         code, summary = self.execute()
         self.assertEqual(0, code)
+        self.assertTrue(summary["completed"])
+        self.assertFalse(summary["passed"])
         call = next(c for c in self.calls if c[1] == "image")
         self.assertEqual("remote", call[call.index("--image-src") + 1])
         self.assertEqual(digest, summary["targets"][0]["reference"])

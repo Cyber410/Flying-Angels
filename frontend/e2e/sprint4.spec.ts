@@ -97,7 +97,7 @@ test("notification deletion is immediate and Undo restores it", { tag: "@a11y" }
   await page.goto("/notifications");
   await expect(page.getByText("Please submit availability", { exact: true })).toBeVisible();
   await expectNoSeriousA11yViolations(page, "notifications");
-  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await page.getByRole("button", { name: `Delete: ${meet.name}` }).click();
   await expect(page.getByText("No notifications yet.", { exact: true })).toBeVisible();
   await expectNoSeriousA11yViolations(page, "notifications-undo-toast");
   await page.getByRole("button", { name: "Undo", exact: true }).click();

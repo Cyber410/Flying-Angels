@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { expectNoSeriousA11yViolations } from "./a11y.ts";
 
 type ProgramFixture = { revision: number; publishedRevision: number; publishedAt: string | null; cancelled: boolean; content: unknown };
 
@@ -39,9 +40,11 @@ async function fixture(page: Page, initialRole = "ADMIN") {
   return state;
 }
 
-test("staff create and publish a TBC session; athletes retain the published version after draft edits", async ({ page }) => {
+test("staff create and publish a TBC session; athletes retain the published version after draft edits", { tag: "@a11y" }, async ({ page }) => {
   const state = await fixture(page);
   await page.goto("/meets/2?tab=program");
+  await expect(page.getByLabel("General meet instructions")).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "program-editor");
   await page.getByLabel("General meet instructions").fill("Published instructions");
   await page.getByRole("button", { name: "+ Add Day", exact: true }).click();
   await page.getByLabel("Daily instructions").fill("Bring running shoes");
@@ -49,10 +52,12 @@ test("staff create and publish a TBC session; athletes retain the published vers
   await page.getByRole("button", { name: "+ Add Session", exact: true }).click();
   await page.getByRole("combobox", { name: "Meet event", exact: true }).selectOption("10");
   await page.getByLabel("Location", { exact: true }).fill("East track");
+  await expectNoSeriousA11yViolations(page, "add-session-dialog");
   await page.getByRole("button", { name: "Save Session", exact: true }).click();
   await expect(page.getByText("All changes saved", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Preview", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Program preview" })).toContainText("TBC");
+  await expectNoSeriousA11yViolations(page, "program-preview");
   await page.getByRole("button", { name: "Close preview", exact: true }).click();
   await page.getByRole("button", { name: "Publish", exact: true }).click();
   await expect(page.getByText("Program published", { exact: true })).toBeVisible();
@@ -63,19 +68,23 @@ test("staff create and publish a TBC session; athletes retain the published vers
   await expect(page.getByText("Published instructions", { exact: true })).toBeVisible();
   await expect(page.getByText("Private draft instructions", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Publish", exact: true })).toHaveCount(0);
+  await expectNoSeriousA11yViolations(page, "published-program");
   await page.getByRole("button", { name: "My Schedule", exact: true }).click();
   await expect(page.getByText("East track", { exact: true })).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "my-schedule");
 });
 
-test("mobile Coach dashboard exposes all meets and permitted navigation", async ({ page }) => {
+test("mobile Coach dashboard exposes all meets and permitted navigation", { tag: "@a11y" }, async ({ page }) => {
   await fixture(page, "COACH");
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/dashboard");
   await expect(page.getByRole("heading", { name: "Upcoming Meets", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Edit Program", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Manage Users", exact: true })).toHaveCount(0);
+  await expectNoSeriousA11yViolations(page, "coach-dashboard");
   await page.getByRole("button", { name: "Toggle navigation" }).click();
   await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "coach-dashboard-menu-open");
   await expect(page.getByRole("link", { name: "Users", exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => {
     const viewport = globalThis as unknown as { document: { documentElement: { scrollWidth: number } }; innerWidth: number };
@@ -83,11 +92,14 @@ test("mobile Coach dashboard exposes all meets and permitted navigation", async 
   })).toBe(true);
 });
 
-test("notification deletion is immediate and Undo restores it", async ({ page }) => {
+test("notification deletion is immediate and Undo restores it", { tag: "@a11y" }, async ({ page }) => {
   await fixture(page, "ATHLETE");
   await page.goto("/notifications");
+  await expect(page.getByText("Please submit availability", { exact: true })).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "notifications");
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page.getByText("No notifications yet.", { exact: true })).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "notifications-undo-toast");
   await page.getByRole("button", { name: "Undo", exact: true }).click();
   await expect(page.getByText("Please submit availability", { exact: true })).toBeVisible();
 });

@@ -18,7 +18,13 @@ From `frontend`:
 npm run test:e2e
 npm run test:e2e -- --headed --workers=1
 npm run test:e2e -- --debug
+npm run test:a11y
 ```
+
+Every test also runs an axe-core scan (`a11y.ts`) and fails on serious or
+critical WCAG 2.1 AA violations. Tests that scan carry the `@a11y` tag, so
+`npm run test:a11y` runs only those. Tag any new test that calls
+`expectNoSeriousA11yViolations`, or the Accessibility Scan will skip it.
 
 The test server uses port 5180. Reports go to `playwright-report`; failures retain
 screenshots and traces in `test-results`. Both folders are ignored by Git.

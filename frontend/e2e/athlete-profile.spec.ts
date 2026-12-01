@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { expectNoSeriousA11yViolations } from "./a11y.ts";
 import { event, mockProfile } from "./helpers.ts";
 
 // UC-08: show the server-selected best rather than simply the newest performance.
-test("athlete views personal best and progression", async ({ page }) => {
+test("athlete views personal best and progression", { tag: "@a11y" }, async ({ page }) => {
   await mockProfile(page);
   const progression = [12.8, 12.1, 12.4].map((score, index) => ({ resultId: index + 1, meetId: 2, meetName: "Demo Meet", eventId: 10, eventName: "100m", eventDate: `2026-10-${10 + index}`, result: String(score), resultLabel: null, score, recordedAt: null }));
   await page.route("**/api/portal/history", route => route.fulfill({ json: {
@@ -15,11 +16,12 @@ test("athlete views personal best and progression", async ({ page }) => {
   await expect(table).toContainText("12.1 s");
   await expect(table).not.toContainText("12.4 s");
   await expect(page.getByRole("img", { name: /100m performance progression/ })).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "profile-personal-bests");
   await expect(table.getByRole("link")).toHaveCount(0);
 });
 
 // UC-09: filter the authorized event cohort and keep competitor names read-only.
-test("athlete filters event rankings without competitor profile links", async ({ page }) => {
+test("athlete filters event rankings without competitor profile links", { tag: "@a11y" }, async ({ page }) => {
   await mockProfile(page);
   await page.route("**/api/portal/rankings/events", route => route.fulfill({ json: [event] }));
   await page.route("**/api/portal/rankings?**", route => route.fulfill({ json: {
@@ -33,6 +35,7 @@ test("athlete filters event rankings without competitor profile links", async ({
   await page.getByRole("tab", { name: "Rankings" }).click();
   const table = page.getByRole("table", { name: /100m rankings/ });
   await expect(table.getByRole("row", { name: /Fictional Runner/ })).toContainText("You");
+  await expectNoSeriousA11yViolations(page, "profile-rankings");
   await expect(table.getByRole("link")).toHaveCount(0);
   await page.getByRole("combobox", { name: "Age group", exact: true }).selectOption("5:14");
   const changed = page.waitForRequest(request => request.url().includes("/api/portal/rankings?") && new URL(request.url()).searchParams.get("gender") === "Female");

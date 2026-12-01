@@ -3,7 +3,7 @@ import { expectNoSeriousA11yViolations } from "./a11y.ts";
 import { event, mockProfile } from "./helpers.ts";
 
 // UC-08: show the server-selected best rather than simply the newest performance.
-test("athlete views personal best and progression", async ({ page }) => {
+test("athlete views personal best and progression", { tag: "@a11y" }, async ({ page }) => {
   await mockProfile(page);
   const progression = [12.8, 12.1, 12.4].map((score, index) => ({ resultId: index + 1, meetId: 2, meetName: "Demo Meet", eventId: 10, eventName: "100m", eventDate: `2026-10-${10 + index}`, result: String(score), resultLabel: null, score, recordedAt: null }));
   await page.route("**/api/portal/history", route => route.fulfill({ json: {
@@ -21,7 +21,7 @@ test("athlete views personal best and progression", async ({ page }) => {
 });
 
 // UC-09: filter the authorized event cohort and keep competitor names read-only.
-test("athlete filters event rankings without competitor profile links", async ({ page }) => {
+test("athlete filters event rankings without competitor profile links", { tag: "@a11y" }, async ({ page }) => {
   await mockProfile(page);
   await page.route("**/api/portal/rankings/events", route => route.fulfill({ json: [event] }));
   await page.route("**/api/portal/rankings?**", route => route.fulfill({ json: {

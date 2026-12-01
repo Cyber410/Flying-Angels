@@ -18,6 +18,11 @@ public class MeetService {
 	private final EventRepository eventRepository;
     private final com.flyingangels.backend.note.AthleteNoteRepository noteRepository;
     private final com.flyingangels.backend.availability.AvailabilityService availability;
+    private final com.flyingangels.backend.notification.NotificationService notifications;
+    private final com.flyingangels.backend.availability.AvailabilityRequestRepository nominations;
+    private final com.flyingangels.backend.program.MeetProgramRepository programs;
+    private final com.flyingangels.backend.program.ProgramService programService;
+    private final java.time.Clock clock;
 
 	@Transactional(readOnly = true)
 	public List<Meet> list() {
@@ -52,6 +57,12 @@ public class MeetService {
 	public Meet update(Long id, MeetRequest request) {
 		Meet meet = get(id);
 		availability.lockMeet(id);
+		if (meet.isCancelled()) throw new IllegalArgumentException("A cancelled meet cannot be edited");
+		programs.findById(id).ifPresent(program -> {
+            var days = programService.decode(program.getDraftJson()).days();
+            if (days.stream().anyMatch(day -> day.date().isBefore(request.effectiveStartDate()) || day.date().isAfter(request.effectiveEndDate())))
+                throw new IllegalArgumentException("Meet dates must include all existing program days");
+        });
 		if (!request.isDateRangeValid() || meet.getEvents().stream().anyMatch(e->e.getEventDate().isBefore(request.effectiveStartDate()) || e.getEventDate().isAfter(request.effectiveEndDate())))
             throw new IllegalArgumentException("Meet dates must include all existing events");
         if (!java.util.Objects.equals(meet.getStartDate(), request.effectiveStartDate()) || !java.util.Objects.equals(meet.getEndDate(), request.effectiveEndDate())
@@ -60,6 +71,19 @@ public class MeetService {
         meet.updateFrom(request);
 		return repository.save(meet);
 	}
+
+	@Transactional
+	public com.flyingangels.backend.meet.dto.MeetResponse cancel(Long id) {
+        var meet = repository.lockById(id).orElseThrow(() -> new MeetNotFoundException(id));
+        if (!meet.isCancelled()) {
+            meet.cancel(clock.instant());
+            var affected = nominations.findByMeetIdAndAssignmentCountGreaterThanOrderByAthleteLastNameAscAthleteFirstNameAscIdAsc(id, 0)
+                    .stream().map(r -> r.getAthlete().getId()).toList();
+            notifications.meetAction("MEET_CANCELLED", "cancel:"+id, id, meet.getName(),
+                    "This meet has been cancelled. No further participation reminders will be sent.", affected, true);
+        }
+        return com.flyingangels.backend.meet.dto.MeetResponse.from(meet);
+    }
 
 	@Transactional
 	public void delete(Long id) {

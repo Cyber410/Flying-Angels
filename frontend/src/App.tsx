@@ -22,7 +22,9 @@ import AthletePortalPage from "./pages/AthletePortalPage";
 import PortalMeetsPage from "./pages/PortalMeetsPage";
 import AvailabilityPage from "./pages/AvailabilityPage";
 import RankingsPage from "./pages/RankingsPage";
+import DashboardPage from "./pages/DashboardPage";
 import NotificationsPage from "./pages/NotificationsPage";
+import PublishedProgramPage from "./pages/PublishedProgramPage";
 import { Navigate } from "react-router-dom";
 
 // Connect application routes with the shared footer.
@@ -36,6 +38,10 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/activate" element={<ActivateAccountPage />} />
+        <Route element={<RequireSession allRoles />}>
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
+        </Route>
         <Route element={<RequireSession permission="READ_STAFF" />}>
         <Route
           path="/"
@@ -63,6 +69,7 @@ function App() {
           <Route path="/portal" element={<PortalMeetsPage />} />
           <Route path="/portal/profile" element={<AthletePortalPage />} />
           <Route path="/portal/notifications" element={<NotificationsPage />} />
+          <Route path="/portal/meets/:meetId/program" element={<PublishedProgramPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

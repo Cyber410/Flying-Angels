@@ -1037,6 +1037,172 @@
     "multipart": false
   },
   {
+    "method": "GET",
+    "path": "/api/meets/{id}/program/draft",
+    "allowedRoles": [
+      "ADMIN",
+      "COACH"
+    ],
+    "probeUrl": "/api/meets/999999/program/draft",
+    "allowedStatus": 404,
+    "multipart": false
+  },
+  {
+    "method": "PUT",
+    "path": "/api/meets/{id}/program/draft",
+    "allowedRoles": [
+      "ADMIN",
+      "COACH"
+    ],
+    "probeUrl": "/api/meets/999999/program/draft",
+    "allowedStatus": 400,
+    "multipart": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/meets/{id}/program/publish",
+    "allowedRoles": [
+      "ADMIN",
+      "COACH"
+    ],
+    "probeUrl": "/api/meets/999999/program/publish",
+    "allowedStatus": 400,
+    "multipart": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/meets/{id}/cancel",
+    "allowedRoles": [
+      "ADMIN",
+      "COACH"
+    ],
+    "probeUrl": "/api/meets/999999/cancel",
+    "allowedStatus": 404,
+    "multipart": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/portal/meets/{id}/program",
+    "allowedRoles": [
+      "ATHLETE"
+    ],
+    "probeUrl": "/api/portal/meets/999999/program",
+    "allowedStatus": 404,
+    "multipart": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/portal/meets/{id}/schedule",
+    "allowedRoles": [
+      "ATHLETE"
+    ],
+    "probeUrl": "/api/portal/meets/999999/schedule",
+    "allowedStatus": 404,
+    "multipart": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/admin",
+    "allowedRoles": [
+      "ADMIN"
+    ],
+    "probeUrl": "/api/dashboard/admin",
+    "allowedStatus": 200,
+    "multipart": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/dashboard/coach",
+    "allowedRoles": [
+      "COACH"
+    ],
+    "probeUrl": "/api/dashboard/coach",
+    "allowedStatus": 200,
+    "multipart": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/portal/dashboard",
+    "allowedRoles": [
+      "ATHLETE"
+    ],
+    "probeUrl": "/api/portal/dashboard",
+    "allowedStatus": 200,
+    "multipart": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/notifications",
+    "allowedRoles": [
+      "ADMIN",
+      "COACH",
+      "ATHLETE"
+    ],
+    "probeUrl": "/api/notifications",
+    "allowedStatus": 200,
+    "multipart": false
+  },
+  {
+    "method": "GET",
+    "path": "/api/notifications/unread-count",
+    "allowedRoles": [
+      "ADMIN",
+      "COACH",
+      "ATHLETE"
+    ],
+    "probeUrl": "/api/notifications/unread-count",
+    "allowedStatus": 200,
+    "multipart": false
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/notifications/{id}",
+    "allowedRoles": [
+      "ADMIN",
+      "COACH",
+      "ATHLETE"
+    ],
+    "probeUrl": "/api/notifications/999999",
+    "allowedStatus": 400,
+    "multipart": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/notifications/read-all",
+    "allowedRoles": [
+      "ADMIN",
+      "COACH",
+      "ATHLETE"
+    ],
+    "probeUrl": "/api/notifications/read-all",
+    "allowedStatus": 204,
+    "multipart": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/notifications/{id}",
+    "allowedRoles": [
+      "ADMIN",
+      "COACH",
+      "ATHLETE"
+    ],
+    "probeUrl": "/api/notifications/999999",
+    "allowedStatus": 404,
+    "multipart": false
+  },
+  {
+    "method": "POST",
+    "path": "/api/notifications/{id}/restore",
+    "allowedRoles": [
+      "ADMIN",
+      "COACH",
+      "ATHLETE"
+    ],
+    "probeUrl": "/api/notifications/999999/restore",
+    "allowedStatus": 404,
+    "multipart": false
+  },
+  {
     "method": "POST",
     "path": "/api/auth/logout",
     "allowedRoles": [

@@ -1,7 +1,7 @@
 import { useOptionalAuth } from "../auth/authContext";
 // Searchable athlete table with creation, pagination, and bulk archive/restore.
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Header from "../components/header";
 import MeetDialog from "../components/MeetDialog";
 import type { Athlete } from "../types/athlete";
@@ -89,6 +89,7 @@ function getAgeGroup(
 function AthleteDirectoryPage() {
   const auth = useOptionalAuth();
   const canManage = auth ? auth.can("MANAGE_ATHLETES") : true;
+  const [params] = useSearchParams();
   const navigate = useNavigate();
 
   const [athletes, setAthletes] =
@@ -166,7 +167,7 @@ function AthleteDirectoryPage() {
      ================================================== */
 
   const [addModalOpen, setAddModalOpen] =
-    useState(false);
+    useState(() => canManage && params.get("action") === "add");
 
   const [newFirstName, setNewFirstName] =
     useState("");

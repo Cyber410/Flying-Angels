@@ -78,9 +78,13 @@ public abstract class DatabaseIntegrationTest {
     @Autowired protected com.flyingangels.backend.auth.throttle.LoginThrottleRepository loginThrottleRepository;
     @Autowired protected com.flyingangels.backend.auth.AccountInvitationRepository accountInvitationRepository;
     @Autowired protected com.flyingangels.backend.auth.PasswordResetRepository passwordResetRepository;
+    @Autowired protected com.flyingangels.backend.notification.NotificationRepository notificationRepository;
+    @Autowired protected com.flyingangels.backend.program.MeetProgramRepository programRepository;
     @BeforeEach
 	void clearAthleteAndEventData() {
 		// Children before parents, so no foreign key blocks a delete.
+        notificationRepository.deleteAllInBatch();
+        programRepository.deleteAllInBatch();
         invitationMailRepository.deleteAllInBatch();
         accountInvitationRepository.deleteAllInBatch();
         passwordResetRepository.deleteAllInBatch();

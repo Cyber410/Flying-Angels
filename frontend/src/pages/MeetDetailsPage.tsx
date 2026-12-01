@@ -2,12 +2,15 @@ import { useOptionalAuth } from "../auth/authContext";
 // Displays meet information and its event panels, including the read-only demo.
 import { formatMeetDates } from "../utils/meetDate";
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import Header from "../components/header";
 import MeetEventPanel from "../components/MeetEventPanel";
 import MeetFormDialog from "../components/MeetFormDialog";
 import EventSelectionDialog from "../components/EventSelectionDialog";
 import MeetExportDialog from "../components/MeetExportDialog";
+import ProgramTab from "../components/ProgramTab";
+import MeetDialog from "../components/MeetDialog";
+import { sprintRequest, notificationsChanged } from "../services/sprint4Service";
 import { getMeetById, updateMeet } from "../services/meetService";
 import { sampleMeetProfile } from "../data/sampleMeet";
 import type { MeetProfile, MeetRequest } from "../types/meet";
@@ -37,6 +40,11 @@ export default function MeetDetailsPage({ sample = false }: { sample?: boolean }
 // Load a meet and coordinate its details, event panels, and dialogs.
 function MeetDetailsContent({ meetId, sample }: { meetId: number; sample: boolean }) {
   const auth = useOptionalAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const programTab = searchParams.get("tab") === "program" && !sample;
+  const [programVisited, setProgramVisited] = useState(programTab);
+  const [cancelConfirm, setCancelConfirm] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const canExport = auth ? auth.can("EXPORT") : true;
   const canManage = auth ? auth.can("MANAGE_MEETS") : true;
   const [profile, setProfile] = useState<MeetProfile | null>(/* Compute the initial state when this component mounts. */ () => sample ? sampleMeetProfile : null);
@@ -87,6 +95,18 @@ function MeetDetailsContent({ meetId, sample }: { meetId: number; sample: boolea
     } : current);
   }
 
+  async function cancelMeet() {
+    if (cancelling) return;
+    setCancelling(true);
+    try {
+      const meet = await sprintRequest<MeetProfile["meet"]>(`/api/meets/${meetId}/cancel`, "POST");
+      setProfile(current => current ? { ...current, meet } : current);
+      setFeedback("Meet cancelled. Affected athletes and staff have been notified.");
+      setCancelConfirm(false); notificationsChanged();
+    } catch (failure) { setFeedback(failure instanceof Error ? failure.message : "Unable to cancel meet."); }
+    finally { setCancelling(false); }
+  }
+
   return (
     <div className="meets-page">
       <Header />
@@ -123,7 +143,10 @@ function MeetDetailsContent({ meetId, sample }: { meetId: number; sample: boolea
               <div className="availability-row-actions meet-details-actions">{!sample && <Link className="meets-button" to={`/availability?meetId=${profile.meet.id}`}>View availability</Link>}<button hidden={!canExport} className="meets-button" type="button" disabled={sample} onClick={/* Open the server-backed CSV export choices. */ () => setDialog("export")}>Export</button><button hidden={!canManage} className="meets-button" type="button" disabled={sample} onClick={/* Open or close the requested event action dialog. */ () => setDialog("edit")}>Edit Meet</button></div>
             </section>
             <p className="meets-feedback" role="status">{feedback}</p>
-            <section className="meet-events-section" aria-labelledby="meet-events-heading">
+            {profile.meet.cancelled && <p className="auth-error" role="status">This meet has been cancelled.</p>}
+            {!sample && <div className="sprint-section-heading"><div className="sprint-actions" role="group" aria-label="Meet sections"><button className="meets-button" aria-pressed={!programTab} onClick={() => setSearchParams({})}>Events</button><button className="meets-button" aria-pressed={programTab} onClick={() => { setProgramVisited(true); setSearchParams({ tab: "program" }); }}>Program</button></div>{!profile.meet.cancelled && <button className="meets-button" onClick={() => setCancelConfirm(true)}>Cancel Meet</button>}</div>}
+            <div hidden={!programTab}>{(programVisited || programTab) && <ProgramTab meet={profile.meet} events={profile.events} onCreated={addEvents} />}</div>
+            <section hidden={programTab} className="meet-events-section" aria-labelledby="meet-events-heading">
               <div className="meet-events-heading">
                 <h2 id="meet-events-heading">Events ({profile.events.length})</h2>
                 <div className="meet-events-actions">
@@ -142,6 +165,7 @@ function MeetDetailsContent({ meetId, sample }: { meetId: number; sample: boolea
             {(dialog === "add" || dialog === "copy") && !sample && (
               <EventSelectionDialog mode={dialog} meet={profile.meet} existingEvents={profile.events} onCreated={addEvents} onClose={/* Close the dialog and clear its visible state. */ () => setDialog(null)} />
             )}
+            {cancelConfirm && <MeetDialog title="Cancel this meet?" onClose={() => { if (!cancelling) setCancelConfirm(false); }}><p>Affected athletes and all staff will be notified. Future reminders and availability responses will stop.</p><div className="sprint-actions"><button className="meets-button" disabled={cancelling} onClick={() => setCancelConfirm(false)}>Keep Meet</button><button className="meets-button meets-button-primary" disabled={cancelling} onClick={() => void cancelMeet()}>{cancelling ? "Cancelling…" : "Confirm Cancellation"}</button></div></MeetDialog>}
           </>
         )}
       </main>

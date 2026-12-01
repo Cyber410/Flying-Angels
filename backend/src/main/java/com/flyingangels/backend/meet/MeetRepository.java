@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Optional;
 
 public interface MeetRepository extends JpaRepository<Meet, Long> {
+    @org.springframework.data.jpa.repository.Query("select m.id from Meet m where m.cancelledAt is null")
+    List<Long> findReminderMeetIds();
 
     @org.springframework.data.jpa.repository.Query("select m from Meet m where m.id = :id")
     Optional<Meet> findMetadataById(Long id);

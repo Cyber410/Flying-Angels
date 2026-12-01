@@ -97,7 +97,7 @@ async function exportAndRead(page: Page): Promise<{ fileName: string; lines: str
   return { fileName: download.suggestedFilename(), lines: (await readFile(path, "utf8")).split("\r\n") };
 }
 
-test.describe("Meet Details CSV export", () => {
+test.describe("Meet Details CSV export", { tag: "@a11y" }, () => {
   test("shows both export options with record counts", async ({ page }) => {
     const dialog = await openExportDialog(page);
 
@@ -164,7 +164,7 @@ test.describe("Meet Details CSV export", () => {
     let downloaded = false;
     page.on("download", () => { downloaded = true; });
 
-    await page.getByRole("button", { name: "Cancel" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Cancel", exact: true }).click();
 
     await expect(page.getByRole("dialog")).toBeHidden();
     await expect(page.getByRole("heading", { level: 1, name: "Fall Invitational" })).toBeVisible();

@@ -189,4 +189,9 @@ function insertAt(list: AppNotification[], item: AppNotification, index: number)
   if (list.some(existing => existing.id === item.id)) return list;
   const position = index < 0 ? 0 : Math.min(index, list.length);
   return [...list.slice(0, position), item, ...list.slice(position)];
+import Header from "../components/header";
+import NotificationFeed from "../components/NotificationFeed";
+
+export default function NotificationsPage() {
+  return <div><Header /><main className="sprint-container"><h1>Notifications</h1><p>Updates about your meets, programs and upcoming participation.</p><div className="sprint-card"><NotificationFeed /></div></main></div>;
 }

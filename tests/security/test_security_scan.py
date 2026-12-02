@@ -1,7 +1,9 @@
 """Verify report-only findings and scan failures without live vulnerability feeds."""
 
 import argparse
+from contextlib import redirect_stdout
 import importlib.util
+import io
 import json
 from pathlib import Path
 import tempfile
@@ -23,6 +25,7 @@ class SecurityReportTest(unittest.TestCase):
                                        image_source="docker", version="0.76.2", trivy="trivy", output=str(self.output))
         self.calls = []
         self.severities = {}
+        self.reports = {}
         self.fail_kind = None
         self.version = "0.76.2"
 
@@ -39,12 +42,13 @@ class SecurityReportTest(unittest.TestCase):
         else:
             vulnerabilities = [{"VulnerabilityID": "CVE-TEST", "Severity": value, "FixedVersion": ""}
                                for value in self.severities.get(target, [])]
-            output.write_text(json.dumps({"SchemaVersion": 2, "ArtifactType": "container_image" if arguments[1] == "image" else "filesystem",
-                                          "Results": [{"Vulnerabilities": vulnerabilities}]}))
+            report = self.reports.get(target, {"SchemaVersion": 2, "ArtifactType": "container_image" if arguments[1] == "image" else "filesystem",
+                                               "Results": [{"Vulnerabilities": vulnerabilities}]})
+            output.write_text(json.dumps(report))
         return ""
 
-    def execute(self):
-        with patch.object(scanner, "command", side_effect=self.fake_trivy), patch.dict(scanner.os.environ, {"GITHUB_STEP_SUMMARY": ""}):
+    def execute(self, step_summary=""):
+        with patch.object(scanner, "command", side_effect=self.fake_trivy), patch.dict(scanner.os.environ, {"GITHUB_STEP_SUMMARY": str(step_summary)}):
             code = scanner.scan(self.args)
         return code, json.loads((self.output / "summary.json").read_text())
 
@@ -57,6 +61,32 @@ class SecurityReportTest(unittest.TestCase):
         self.assertEqual(3, len(summary["targets"]))
         self.assertTrue((self.output / "backend.cyclonedx.json").exists())
         self.assertTrue((self.output / "frontend.cyclonedx.json").exists())
+
+    def test_cves_packages_and_fixes_appear_in_logs_and_github_summary(self):
+        self.reports["."] = {"SchemaVersion": 2, "ArtifactType": "filesystem", "Results": [{"Vulnerabilities": [
+            {"VulnerabilityID": "CVE-2026-65182", "Severity": "CRITICAL", "PkgName": "org.apache.tomcat.embed:tomcat-embed-core",
+             "InstalledVersion": "11.0.24", "FixedVersion": "11.0.25", "Title": "Security constraint bypass",
+             "PrimaryURL": "https://example.test/advisories/CVE-2026-65182"},
+            {"VulnerabilityID": "CVE-2026-12345", "Severity": "HIGH", "PkgName": "example-package",
+             "InstalledVersion": "1.0", "FixedVersion": "", "Title": "Issue with pipes | and\nnewlines"},
+            {"VulnerabilityID": "CVE-2026-99999", "Severity": "MEDIUM", "PkgName": "lower-severity-package"},
+        ]}]}
+        step_summary = self.output / "github-step-summary.md"
+        stdout = io.StringIO()
+        with redirect_stdout(stdout):
+            code, summary = self.execute(step_summary)
+        self.assertEqual(0, code)
+        self.assertFalse(summary["passed"])
+        markdown = (self.output / "summary.md").read_text()
+        self.assertIn("### repository: High/Critical findings", markdown)
+        self.assertIn("[CVE-2026-65182](https://example.test/advisories/CVE-2026-65182)", markdown)
+        self.assertIn("org.apache.tomcat.embed:tomcat-embed-core | 11.0.24 | 11.0.25", markdown)
+        self.assertIn("[CVE-2026-12345](https://nvd.nist.gov/vuln/detail/CVE-2026-12345)", markdown)
+        self.assertIn("No fix listed", markdown)
+        self.assertIn("Issue with pipes \\| and newlines", markdown)
+        self.assertNotIn("CVE-2026-99999", markdown)
+        self.assertEqual(markdown + "\n", stdout.getvalue())
+        self.assertEqual(markdown + "\n", step_summary.read_text())
 
     def test_unfixed_high_and_critical_findings_are_reported_without_blocking(self):
         self.severities = {".": ["HIGH"], "backend:test": ["CRITICAL"]}

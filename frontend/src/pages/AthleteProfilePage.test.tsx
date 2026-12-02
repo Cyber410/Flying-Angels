@@ -15,7 +15,7 @@ beforeEach(/* Reset test state and mocks before each test. */ ()=>{
   vi.mocked(getAthleteMeetHistory).mockResolvedValue({meets:[],warnings:[],failedEvents:[]});
 });
 // Render the page with the router context required by the test.
-function renderPage(id="1") {return render(<MemoryRouter initialEntries={[`/athletes/${id}`]}><Routes><Route path="/athletes/:athleteId" element={<AthleteProfilePage />} /><Route path="/" element={<p>Directory opened</p>} /></Routes></MemoryRouter>);}
+function renderPage(id="1") {return render(<MemoryRouter initialEntries={[`/athletes/${id}`]}><Routes><Route path="/athletes/:athleteId" element={<AthleteProfilePage />} /><Route path="/athletes" element={<p>Directory opened</p>} /></Routes></MemoryRouter>);}
 
 describe("Athlete Profile",/* Group the Athlete Profile checks. */ ()=>{
   it("loads details and separates notes from the overview",/* Verify that loads details and separates notes from the overview. */ async()=>{

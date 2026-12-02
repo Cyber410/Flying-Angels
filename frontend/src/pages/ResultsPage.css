@@ -10,13 +10,13 @@
 }
 
 .results-heading {
-  margin-bottom: 20px;
+  margin-bottom: 28px;
   padding-left: 12px;
   border-left: 3px solid var(--orange);
 }
 
 .results-heading h1 {
-  margin: 0 0 4px;
+  margin: 0 0 8px;
   color: var(--text);
   font-size: 24px;
   font-weight: 600;
@@ -31,7 +31,7 @@
 
 .results-panel {
   overflow: hidden;
-  background: #fdfdfc;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 6px;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
@@ -43,7 +43,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  padding: 18px 24px 14px;
+  padding: 22px 24px 18px;
 }
 
 .results-toolbar .meets-search {
@@ -87,7 +87,7 @@
 
 .results-clear-button {
   color: var(--orange-dark);
-  border-color: #d6b69c;
+  border-color: var(--theme-warm-border, #d6b69c);
 }
 
 .results-scope-note {
@@ -113,7 +113,7 @@
 }
 
 .results-table tbody a:hover {
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 .results-meet-date {
@@ -138,7 +138,7 @@
 .results-shared-label {
   display: block;
   margin-top: 4px;
-  color: #755126;
+  color: var(--theme-warm-ink, #755126);
   font-size: 11px;
 }
 
@@ -150,9 +150,9 @@
 .results-sample-banner {
   margin: 0 24px 16px;
   padding: 12px 14px;
-  color: #755126;
-  background: #fff6e8;
-  border: 1px solid #e6d1b1;
+  color: var(--theme-warm-ink, #755126);
+  background: var(--theme-warm-surface, #fff6e8);
+  border: 1px solid var(--theme-warm-border, #e6d1b1);
   border-radius: 4px;
   font-size: 13px;
 }
@@ -191,7 +191,7 @@
   color: var(--orange-dark);
 }
 
-.results-page :is(button, input, select, a, summary, [tabindex]):focus-visible {
+.results-page:is(button, input, select, a, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--orange);
   outline-offset: 2px;
 }

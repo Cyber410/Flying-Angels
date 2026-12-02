@@ -14,12 +14,12 @@
 .users-table th,.users-table td { padding: 14px 20px; border-bottom: 1px solid var(--border-light); }
 .users-table thead { background: var(--surface-secondary); font-size: 12px; }
 .users-table tbody th { font-weight: 500; }
-.users-status { display: inline-block; border-radius: 4px; padding: 4px 8px; font-size: 12px; color: #795817; background: #f7efcf; white-space: nowrap; }
-.users-status.active { background: #e6f2e9; color: #2f6340; }
+.users-status { display: inline-block; border-radius: 4px; padding: 4px 8px; font-size: 12px; color: var(--theme-warm-ink, #795817); background: var(--theme-yellow-surface, #f7efcf); white-space: nowrap; }
+.users-status.active { background: var(--theme-green-surface, #e6f2e9); color: var(--theme-green-ink, #2f6340); }
 .users-status.inactive { background: var(--surface-secondary); color: var(--text-secondary); }
 .users-empty { padding: 28px; color: var(--text-secondary); }
 .users-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 10px; }
-@media(max-width:650px) { .users-container { width: calc(100% - 32px); margin: 24px auto; } .users-heading { align-items: start; flex-direction: column; } .users-table :is(td,th) { padding: 12px; } }
+@media(max-width:650px) { .users-container { width: calc(100% - 32px); margin: 24px auto; } .users-heading { align-items: start; flex-direction: column; } .users-table:is(td,th) { padding: 12px; } }
 
-.users-delete { color: #a43425; border-color: #d9aca5; }
-.users-delete:not(:disabled):hover { background: #fff1ee; }
+.users-delete { color: var(--theme-red-ink, #a43425); border-color: var(--theme-red-border, #d9aca5); }
+.users-delete:not(:disabled):hover { background: var(--theme-red-surface, #fff1ee); }

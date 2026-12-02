@@ -1,21 +1,23 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
 
 :root {
-  --orange: #cf7735;
-  --orange-dark: #9c5522;
-  --orange-soft: #f3e8df;
+  --orange: #ff8c00;
+  --orange-hover: #f58000;
+  --on-orange: #182238;
+  --orange-dark: #a64f00;
+  --orange-soft: #ffeadb;
 
-  --background: #eeefed;
-  --surface: #fafaf9;
-  --surface-secondary: #eeefef;
-  --surface-hover: #f3eee9;
+  --background: #f7f9fc;
+  --surface: #ffffff;
+  --surface-secondary: #edf2f7;
+  --surface-hover: #fff1e6;
 
-  --text: #3d4043;
-  --text-secondary: #666a6e;
-  --text-muted: #85898d;
+  --text: #182238;
+  --text-secondary: #4b5870;
+  --text-muted: #5f6c82;
 
-  --border: #c5c8ca;
-  --border-light: #d1d3d5;
+  --border: #b8c3d1;
+  --border-light: #dae2eb;
 
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: var(--text);
@@ -77,9 +79,13 @@ select {
 
 h1,
 h2 {
-  font-weight: 500;
+  font-weight: 700;
 }
 
 p {
   margin: 0;
 }
+
+/* Keep links clean while preserving an obvious keyboard focus indicator. */
+a { text-decoration: none; }
+a:focus-visible { outline: 2px solid var(--orange-dark); outline-offset: 3px; }

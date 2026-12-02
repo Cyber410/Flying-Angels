@@ -39,7 +39,7 @@ public class AvailabilityService {
                 Math.toIntExact(assignments.countByEventMeetIdAndAthleteId(event.getMeet().getId(), athlete.getId()))));
         notifications.meetAction(newNomination ? "NOMINATION" : "ASSIGNMENT_CHANGED", java.util.UUID.randomUUID().toString(),
                 event.getMeet().getId(), event.getMeet().getName(), newNomination ? "You have been nominated for this meet. Please review your availability." : "Event assignments have changed. Please review availability again.",
-                List.of(athlete.getId()), true);
+                List.of(athlete.getId()), false);
     }
 
     @Transactional
@@ -48,7 +48,7 @@ public class AvailabilityService {
         requests.lockPair(meetId, athleteId).ifPresent(AvailabilityRequest::assignmentRemoved);
         var meet = meets.getReferenceById(meetId);
         notifications.meetAction("ASSIGNMENT_CHANGED", java.util.UUID.randomUUID().toString(), meetId,
-                meet.getName(), "An event assignment has been removed.", List.of(athleteId), true);
+                meet.getName(), "An event assignment has been removed.", List.of(athleteId), false);
     }
     @Transactional
     public void proposalChangedForMeet(Long meetId) {
@@ -63,7 +63,7 @@ public class AvailabilityService {
                 .ifPresent(AvailabilityRequest::proposalChanged));
         notifications.meetAction("ASSIGNMENT_CHANGED", java.util.UUID.randomUUID().toString(), event.getMeet().getId(),
                 event.getMeet().getName(), "An assigned event has changed. Please review availability again.",
-                event.getParticipations().stream().map(p -> p.getAthlete().getId()).toList(), true);
+                event.getParticipations().stream().map(p -> p.getAthlete().getId()).toList(), false);
     }
 
     /** Idempotent data migration for assignments created before this feature was installed. */

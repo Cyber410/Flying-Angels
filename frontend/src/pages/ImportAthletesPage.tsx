@@ -135,7 +135,7 @@ export default function ImportAthletesPage() {
           <dl className="import-confirm-counts"><div><dt>Duplicates skipped</dt><dd>{summary.duplicateCount}</dd></div><div><dt>Rows needing correction</dt><dd>{summary.invalidCount}</dd></div><div><dt>Ready rows not selected</dt><dd>{summary.notSelectedCount}</dd></div></dl>
           <p className="import-help">Only selected eligible rows were applied. Review skipped or unsuccessful rows below.</p>
           {summary.rows.some(/* Check whether any row matches the required condition. */ row => row.status !== "IMPORTED" && row.status !== "UPDATED") && <details className="import-outcomes"><summary>Review skipped rows</summary><ul>{summary.rows.filter(/* Exclude entries that do not belong in this result or selection. */ row => row.status !== "IMPORTED" && row.status !== "UPDATED").map(/* Render each row in the list. */ row => <li key={row.rowNumber}>Row {row.rowNumber} · {row.name}: {row.message}</li>)}</ul></details>}
-          <div className="import-actions"><button className="import-button" type="button" onClick={reset}>Import another file</button><Link className="import-button primary" to="/">View Athlete Directory</Link></div>
+          <div className="import-actions"><button className="import-button" type="button" onClick={reset}>Import another file</button><Link className="import-button primary" to="/athletes">View Athlete Directory</Link></div>
         </>}
       </section>
     </main>

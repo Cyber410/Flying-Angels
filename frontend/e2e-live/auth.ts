@@ -3,10 +3,10 @@ import { expect, test, type Page } from "@playwright/test";
 export type Role = "admin" | "coach" | "athlete";
 
 // Where each role lands after signing in, and the heading that proves the page rendered.
-export const ROLE_HOME: Record<Role, { path: string; heading: string }> = {
-  admin: { path: "/", heading: "Athletes" },
-  coach: { path: "/", heading: "Athletes" },
-  athlete: { path: "/portal", heading: "My Meets" },
+export const ROLE_HOME: Record<Role, { path: string; heading: string | RegExp }> = {
+  admin: { path: "/", heading: /^Welcome,/ },
+  coach: { path: "/", heading: /^Welcome,/ },
+  athlete: { path: "/", heading: /^Welcome,/ },
 };
 
 // Skip every test in the calling file when there is no deployed app to point at.

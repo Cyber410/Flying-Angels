@@ -45,3 +45,12 @@ it("removes the Undo option when its five-second window expires", async () => {
   await act(() => vi.advanceTimersByTimeAsync(5000));
   expect(screen.queryByText("Undo")).not.toBeInTheDocument();
 });
+
+// Bell and inbox changes must also refresh the compact dashboard feed.
+it("refreshes the dashboard feed when another notification view changes", async () => {
+  render(<MemoryRouter><NotificationFeed compact /></MemoryRouter>);
+  await screen.findByText("Winter meet");
+  vi.mocked(loadNotifications).mockResolvedValue({ ...inbox, content: [], unreadCount: 0, totalElements: 0 });
+  act(() => window.dispatchEvent(new Event("academy:notifications-updated")));
+  expect(await screen.findByText("No notifications yet.")).toBeInTheDocument();
+});

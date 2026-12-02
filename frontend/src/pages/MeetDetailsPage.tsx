@@ -1,14 +1,13 @@
 import { useOptionalAuth } from "../auth/authContext";
 // Displays meet information and its event panels, including the read-only demo.
 import { formatMeetDates } from "../utils/meetDate";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import Header from "../components/header";
 import MeetEventPanel from "../components/MeetEventPanel";
 import MeetFormDialog from "../components/MeetFormDialog";
 import EventSelectionDialog from "../components/EventSelectionDialog";
 import MeetExportDialog from "../components/MeetExportDialog";
-import ProgramTab from "../components/ProgramTab";
 import MeetDialog from "../components/MeetDialog";
 import { sprintRequest, notificationsChanged } from "../services/sprint4Service";
 import { getMeetById, updateMeet } from "../services/meetService";
@@ -17,6 +16,9 @@ import type { MeetProfile, MeetRequest } from "../types/meet";
 import type { MeetEvent } from "../types/event";
 import "./MeetsListPage.css";
 import "./MeetDetailsPage.css";
+
+// Load the program editor only when its tab is first visited.
+const ProgramTab = lazy(() => import("../components/ProgramTab"));
 
 // Validate the route and choose live meet details or the sample preview.
 export default function MeetDetailsPage({ sample = false }: { sample?: boolean }) {
@@ -145,7 +147,7 @@ function MeetDetailsContent({ meetId, sample }: { meetId: number; sample: boolea
             <p className="meets-feedback" role="status">{feedback}</p>
             {profile.meet.cancelled && <p className="auth-error" role="status">This meet has been cancelled.</p>}
             {!sample && <div className="sprint-section-heading"><div className="sprint-actions" role="group" aria-label="Meet sections"><button className="meets-button" aria-pressed={!programTab} onClick={() => setSearchParams({})}>Events</button><button className="meets-button" aria-pressed={programTab} onClick={() => { setProgramVisited(true); setSearchParams({ tab: "program" }); }}>Program</button></div>{!profile.meet.cancelled && <button className="meets-button" onClick={() => setCancelConfirm(true)}>Cancel Meet</button>}</div>}
-            <div hidden={!programTab}>{(programVisited || programTab) && <ProgramTab meet={profile.meet} events={profile.events} onCreated={addEvents} />}</div>
+            <div hidden={!programTab}>{(programVisited || programTab) && <Suspense fallback={<p role="status">Loading competition program?</p>}><ProgramTab meet={profile.meet} events={profile.events} onCreated={addEvents} /></Suspense>}</div>
             <section hidden={programTab} className="meet-events-section" aria-labelledby="meet-events-heading">
               <div className="meet-events-heading">
                 <h2 id="meet-events-heading">Events ({profile.events.length})</h2>

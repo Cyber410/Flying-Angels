@@ -1,7 +1,7 @@
 /* All Notifications page. */
 .notifications-filters { display: flex; gap: 8px; margin-bottom: 18px; }
 .notifications-filter { min-height: 38px; padding: 8px 16px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); color: var(--text-secondary); font: inherit; font-size: 13px; cursor: pointer; }
-.notifications-filter.active { background: var(--orange-dark); border-color: var(--orange-dark); color: white; }
+.notifications-filter.active { background: var(--orange); border-color: var(--orange); color: var(--on-orange); }
 .notifications-filter:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 
 .notifications-list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border-light); border-radius: 8px; overflow: hidden; }
@@ -17,7 +17,7 @@
 .notifications-actions { display: flex; gap: 8px; flex-shrink: 0; }
 .notifications-empty { background: var(--surface); border: 1px solid var(--border-light); border-radius: 8px; }
 .notifications-more { display: flex; justify-content: center; margin-top: 18px; }
-.notifications-undo { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 18px; border-radius: 8px; background: var(--text); color: white; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); }
+.notifications-undo { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 18px; border-radius: 8px; background: var(--surface-secondary); color: var(--text); border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); }
 
 @media (max-width: 650px) {
   .notifications-row { flex-direction: column; align-items: stretch; padding: 14px; }

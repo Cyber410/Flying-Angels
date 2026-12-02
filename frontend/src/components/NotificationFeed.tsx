@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { loadNotifications, markNotification, markAllNotifications, deleteNotification, restoreNotification, notificationsChanged } from "../services/sprint4Service";
+import { NOTIFICATIONS_CHANGED } from "../services/notificationService";
 import type { NotificationInbox, NotificationItem } from "../services/sprint4Service";
 import "./Sprint4.css";
 
@@ -26,6 +27,13 @@ export default function NotificationFeed({ compact = false }: { compact?: boolea
     const timer = setTimeout(() => setUndo(null), Math.max(0, undo.until - Date.now()));
     return () => clearTimeout(timer);
   }, [undo]);
+
+  // Refresh dashboard items when the bell or inbox changes their read/delete state.
+  useEffect(() => {
+    const updated = () => setRevision(value => value + 1);
+    window.addEventListener(NOTIFICATIONS_CHANGED, updated);
+    return () => window.removeEventListener(NOTIFICATIONS_CHANGED, updated);
+  }, []);
 
   function refresh() { setError(""); setRevision(value => value + 1); notificationsChanged(); }
   async function mutate(action: () => Promise<unknown>) {

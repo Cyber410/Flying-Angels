@@ -300,7 +300,7 @@ function AthleteProfilePage() {
         await deleteAthlete(
           athlete.id
         );
-        navigate("/");
+        navigate("/athletes");
       } catch (error) {
         console.error(error);
         setDeleteError(
@@ -334,7 +334,7 @@ function AthleteProfilePage() {
             className="back-button"
             type="button"
             onClick={/* Perform the selected button action. */ () =>
-              navigate("/")
+              navigate("/athletes")
             }
           >
             ← Back to Athlete
@@ -367,7 +367,7 @@ function AthleteProfilePage() {
             className="back-button"
             type="button"
             onClick={/* Perform the selected button action. */ () =>
-              navigate("/")
+              navigate("/athletes")
             }
           >
             ← Back to Athlete
@@ -404,7 +404,7 @@ function AthleteProfilePage() {
     <div className="profile-page">
       <Header />
       <main className="profile-container">
-        <button className="back-button" type="button" onClick={/* Perform the selected button action. */ () => navigate("/")}>
+        <button className="back-button" type="button" onClick={/* Perform the selected button action. */ () => navigate("/athletes")}>
           ← Back to Athlete Directory
         </button>
 

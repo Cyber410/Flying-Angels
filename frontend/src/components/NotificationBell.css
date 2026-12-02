@@ -3,9 +3,9 @@
 .notification-bell-button { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--text-secondary); cursor: pointer; }
 .notification-bell-button:hover { color: var(--orange-dark); background: var(--surface-hover); }
 .notification-bell-button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
-.notification-badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--orange-dark); color: white; font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; }
+.notification-badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--orange); color: var(--on-orange); font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; }
 
-.notification-dropdown { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; width: min(360px, calc(100vw - 32px)); background: var(--surface); border: 1px solid var(--border-light); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); }
+.notification-bell .notification-dropdown { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; width: min(360px, calc(100vw - 32px)); background: var(--surface); border: 1px solid var(--border-light); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); }
 .notification-dropdown-heading { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--border-light); }
 .notification-dropdown-heading h2 { margin: 0; font-size: 15px; color: var(--text); }
 .notification-dropdown-heading span { font-size: 12px; color: var(--text-secondary); }
@@ -17,8 +17,14 @@
 .notification-item-title { font-size: 13px; font-weight: 500; }
 .notification-item-time { font-size: 12px; color: var(--text-secondary); }
 .notification-empty, .notification-message { margin: 0; padding: 18px 16px; font-size: 13px; color: var(--text-secondary); }
-.notification-message { color: #8a3524; }
+.notification-message { color: var(--theme-red-ink, #8a3524); }
 .notification-view-all { display: block; padding: 12px 16px; text-align: center; font-size: 13px; font-weight: 500; color: var(--orange-dark); text-decoration: none; }
 .notification-view-all:hover, .notification-view-all:focus-visible { background: var(--surface-hover); }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Anchor the dropdown to the header on narrow screens instead of the small bell. */
+@media (max-width: 550px) {
+  .site-admin .notification-bell { position: static; }
+  .notification-bell .notification-dropdown { top: 100%; right: 16px; }
+}

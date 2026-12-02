@@ -1,0 +1,50 @@
+/* Shared dark surfaces and readable status colors; light-mode fallbacks remain in each component. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #101722;
+  --surface: #182232;
+  --surface-secondary: #202e42;
+  --surface-hover: #33291d;
+  --text: #edf2fa;
+  --text-secondary: #bac6d8;
+  --text-muted: #a0aec2;
+  --border: #526178;
+  --border-light: #344258;
+  --orange-dark: #ffb65b;
+  --orange-soft: #33271c;
+  --theme-neutral-surface: #1b2638;
+  --theme-neutral-border: #526178;
+  --theme-neutral-ink: #e4eaf4;
+  --theme-warm-surface: #33271c;
+  --theme-warm-border: #79532d;
+  --theme-warm-ink: #ffb65b;
+  --theme-yellow-surface: #302c19;
+  --theme-yellow-border: #76652c;
+  --theme-yellow-ink: #f3d77c;
+  --theme-green-surface: #182f29;
+  --theme-green-border: #35634b;
+  --theme-green-ink: #93dcb0;
+  --theme-red-surface: #362326;
+  --theme-red-border: #825058;
+  --theme-red-ink: #ffb0a8;
+  --theme-blue-surface: #1c2c43;
+  --theme-blue-border: #425c80;
+  --theme-blue-ink: #a9c9fa;
+  --theme-purple-surface: #2b2440;
+  --theme-purple-border: #64527f;
+  --theme-purple-ink: #d6b9f9;
+}
+
+/* Match native controls, dialogs and keyboard focus to the selected appearance. */
+:root[data-theme="dark"] :is(input, select, textarea, dialog) { color: var(--text); background-color: var(--surface); }
+:root[data-theme="dark"] :is(input, textarea)::placeholder { color: var(--text-muted); opacity: 1; }
+:root[data-theme="dark"] dialog::backdrop { background: #0009; }
+:root[data-theme="dark"] .dashboard-flag { color: var(--on-orange); background: var(--orange); }
+:root[data-theme="dark"] .dashboard-check-icon { background: #287349; color: white; }
+:root[data-theme="dark"] .dashboard-metric { --metric-ink: #ffd19b; --metric-soft: #33271c; }
+:root[data-theme="dark"] .dashboard-tone-blue { --metric-ink: #a9c9fa; --metric-soft: #1c2c43; }
+:root[data-theme="dark"] .dashboard-tone-purple { --metric-ink: #d6b9f9; --metric-soft: #2b2440; }
+.theme-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 9px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text-secondary); font-size: 12px; cursor: pointer; white-space: nowrap; }
+.theme-toggle:hover { background: var(--surface-hover); color: var(--orange-dark); }
+.theme-toggle:focus-visible { outline: 2px solid var(--orange-dark); outline-offset: 3px; }
+.account-theme-control { position: absolute; top: 14px; right: 18px; z-index: 1; }

@@ -32,6 +32,6 @@ test("unknown email shows an error and stays on login", async ({ page }) => {
 test("athlete opening Users is redirected to the portal", async ({ page }) => {
   await loginAs(page, "athlete");
   await page.goto("/users");
-  await expect(page).toHaveURL(url => url.pathname === ROLE_HOME.athlete.path);
-  await expect(page.getByRole("heading", { level: 1, name: ROLE_HOME.athlete.heading })).toBeVisible();
+  await expect(page).toHaveURL(url => url.pathname === "/portal");
+  await expect(page.getByRole("heading", { level: 1, name: "My Meets" })).toBeVisible();
 });

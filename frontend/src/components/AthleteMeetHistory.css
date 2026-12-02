@@ -267,7 +267,7 @@
   margin-top: 6px;
 }
 
-.ath-history-state:is(button, a) {
+.ath-history-state :is(button, a) {
   display: inline-block;
   margin-top: 12px;
 }
@@ -331,7 +331,7 @@
   text-align: left;
 }
 
-.ath-history-older-results:is(th, td) {
+.ath-history-older-results :is(th, td) {
   padding: 10px 12px;
 }
 

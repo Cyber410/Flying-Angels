@@ -7,7 +7,7 @@
 .auth-form { display: grid; gap: 18px; }
 .auth-form label { display: grid; gap: 7px; font-weight: 600; }
 .auth-form input,.auth-form select { min-height: 43px; width: 100%; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); padding: 10px 12px; color: var(--text); }
-.auth-form:is(input,select):focus { outline: 2px solid var(--orange-soft); border-color: var(--orange); }
+.auth-form :is(input,select):focus { outline: 2px solid var(--orange-soft); border-color: var(--orange); }
 .auth-password { display: flex; gap: 8px; align-items: center; }
 .auth-password button { background: none; border: 0; color: var(--orange-dark); padding: 8px; cursor: pointer; }
 .auth-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); padding: 10px 16px; text-decoration: none; cursor: pointer; font-weight: 600; }

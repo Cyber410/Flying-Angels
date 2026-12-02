@@ -9,6 +9,9 @@ RUN npm run build
 
 FROM nginx:stable-alpine AS runtime
 
+# Refresh the OS libraries flagged by the image vulnerability report.
+RUN apk upgrade --no-cache libcrypto3 libssl3 libxml2
+
 ENV BACKEND_HOST=backend BACKEND_PORT=8080 NGINX_TRUSTED_PROXY_CIDRS=""
 COPY --from=build /build/dist/ /usr/share/nginx/html/
 COPY --chmod=755 deploy/19-trusted-proxies.sh /docker-entrypoint.d/19-trusted-proxies.sh

@@ -29,7 +29,7 @@ jobs:
         run: echo "TRIVY_CACHE_DIR=$RUNNER_TEMP/trivy-cache" >> "$GITHUB_ENV"
 
       - name: Download release metadata from the successful CI run
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: release-images-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
           path: release-metadata

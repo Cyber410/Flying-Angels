@@ -164,7 +164,7 @@
   font-size: 13px;
 }
 
-.directory-table:is(th, td) {
+.directory-table :is(th, td) {
   padding: 14px 16px;
   border-bottom: 1px solid var(--border-light);
   border-right: 1px solid var(--border-light);
@@ -214,7 +214,7 @@
   border-radius: 5px;
 }
 .directory-page .pagination-button { border: 0; font-size: 22px; }
-.directory-page:is(button, select, a, input, [tabindex]):focus-visible {
+.directory-page :is(button, select, a, input, [tabindex]):focus-visible {
   outline: 2px solid var(--orange);
   outline-offset: 2px;
 }

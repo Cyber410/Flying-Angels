@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Bell, CalendarDays, Check, CheckCheck, ChevronRight, ClipboardList, Clock3, FileUp, Flag, MapPin, Medal, Plus, ShieldCheck, Sparkles, UserRound, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -32,6 +33,27 @@ export default function DashboardPage() {
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [error, setError] = useState("");
   const [revision, setRevision] = useState(0);
+  const overview = useRef<HTMLDivElement>(null);
+  const [minimumHeight, setMinimumHeight] = useState(240);
+  // Reserve enough room for the complete first meet and scheduled event at any text size.
+  useEffect(() => {
+    const container = overview.current;
+    if (!container || !summary) return;
+    const measure = () => {
+      const panels = [...container.querySelectorAll<HTMLElement>(".dashboard-panel")];
+      const heights = panels.map(panel => {
+        const heading = panel.querySelector<HTMLElement>(".dashboard-panel-heading");
+        const content = panel.querySelector<HTMLElement>(".dashboard-meet-list > li, .dashboard-next-details");
+        return (heading?.offsetHeight ?? 0) + (content?.scrollHeight ?? 0) + 2;
+      });
+      setMinimumHeight(Math.max(220, ...heights));
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    container.querySelectorAll(".dashboard-panel-heading, .dashboard-meet-list > li:first-child, .dashboard-next-details > *").forEach(element => observer.observe(element));
+    return () => observer.disconnect();
+  }, [summary]);
   // Load the same authorized summary endpoint and cancel requests when leaving.
   useEffect(() => {
     const abort = new AbortController();
@@ -71,7 +93,7 @@ export default function DashboardPage() {
         {athlete && <Link className="dashboard-shortcut" to="/portal/profile"><UserRound size={20} aria-hidden="true" /><span>My Profile</span><ChevronRight size={15} aria-hidden="true" /></Link>}
       </div>
     </section>
-    {summary && <div className={`dashboard-content-grid${athlete ? " dashboard-content-grid-personal" : ""}`}>
+    {summary && <div className="dashboard-overview" ref={overview} style={{ "--overview-height": `${minimumHeight}px` } as CSSProperties}><div className={`dashboard-content-grid${athlete ? " dashboard-content-grid-personal" : ""}`}>
       <section className="dashboard-panel" aria-labelledby="dashboard-meets-title">
         <div className="dashboard-panel-heading"><div><span className="dashboard-section-kicker">Your calendar</span><h2 id="dashboard-meets-title"><CalendarDays size={21} aria-hidden="true" />Upcoming Meets</h2></div><Link className="dashboard-view-all" to={athlete ? "/portal" : "/meets"}>View all<ArrowRight size={16} aria-hidden="true" /></Link></div>
         {!summary.meets.length ? <div className="dashboard-empty"><span className="dashboard-empty-icon"><CalendarDays size={28} aria-hidden="true" /></span><p>{athlete ? "You have no upcoming nominated meets." : "No upcoming meets are available."}</p></div> : <ul className="dashboard-meet-list" tabIndex={0} aria-label="Upcoming meet details">{summary.meets.map(meet => <li key={meet.id}>
@@ -88,7 +110,7 @@ export default function DashboardPage() {
       {athlete && <section className="dashboard-panel dashboard-next-event" aria-labelledby="dashboard-next-title"><div className="dashboard-panel-heading"><div><span className="dashboard-section-kicker">Up next</span><h2 id="dashboard-next-title"><Flag size={21} aria-hidden="true" />Next Scheduled Event</h2></div></div>
         {summary.nextEvent ? <div className="dashboard-next-details" tabIndex={0} role="region" aria-label="Next scheduled event details"><Link to={`/portal/meets/${summary.nextEvent.meetId}/program?view=schedule`}>{summary.nextEvent.session.eventName}</Link><p>{summary.nextEvent.meetName}</p><p>{formatMeetDates(summary.nextEvent.date)}</p><p className="dashboard-next-time"><Clock3 size={15} aria-hidden="true" />{roundLabel(summary.nextEvent.session.round)} · {timeLabel(summary.nextEvent.session.startTime, summary.nextEvent.session.startTbc)}</p><p className="dashboard-meet-location"><MapPin size={14} aria-hidden="true" />{summary.nextEvent.session.location}</p>{summary.nextEvent.session.conditional && <span className="sprint-badge">Conditional</span>}</div> : <div className="dashboard-empty dashboard-empty-compact"><Flag size={25} aria-hidden="true" /><p>No upcoming scheduled events are available.</p></div>}
       </section>}</div>
-    </div>}
+    </div></div>}
     <section className="dashboard-panel dashboard-updates"><div className="dashboard-panel-heading"><div><span className="dashboard-section-kicker">From your academy</span><h2><Bell size={21} aria-hidden="true" />Recent Notifications</h2></div><Link className="dashboard-view-all" to="/notifications">View All Notifications<ArrowRight size={16} aria-hidden="true" /></Link></div><NotificationFeed compact /></section>
   </main></div>;
 }

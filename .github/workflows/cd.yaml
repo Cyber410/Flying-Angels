@@ -100,7 +100,7 @@ jobs:
 
       - name: Upload deployment security reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: deployment-security-${{ github.run_id }}-${{ github.run_attempt }}
           path: artifacts/deployment-security/
@@ -187,7 +187,7 @@ jobs:
 
       - name: Upload deployment diagnostics
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: deployment-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
           path: deployment-diagnostics/

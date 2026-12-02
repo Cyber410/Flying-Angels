@@ -269,7 +269,7 @@ jobs:
 
       - name: Upload published release metadata for CD
         if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_images)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-images-${{ github.run_id }}-${{ github.run_attempt }}
           path: artifacts/published-images.json
@@ -289,7 +289,7 @@ jobs:
 
       - name: Upload verification reports and published image references
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: verification-${{ github.run_id }}-${{ github.run_attempt }}
           retention-days: 7

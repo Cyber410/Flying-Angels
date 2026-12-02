@@ -191,7 +191,7 @@
   color: var(--orange-dark);
 }
 
-.results-page:is(button, input, select, a, summary, [tabindex]):focus-visible {
+.results-page :is(button, input, select, a, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--orange);
   outline-offset: 2px;
 }

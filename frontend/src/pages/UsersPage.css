@@ -19,7 +19,7 @@
 .users-status.inactive { background: var(--surface-secondary); color: var(--text-secondary); }
 .users-empty { padding: 28px; color: var(--text-secondary); }
 .users-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 10px; }
-@media(max-width:650px) { .users-container { width: calc(100% - 32px); margin: 24px auto; } .users-heading { align-items: start; flex-direction: column; } .users-table:is(td,th) { padding: 12px; } }
+@media(max-width:650px) { .users-container { width: calc(100% - 32px); margin: 24px auto; } .users-heading { align-items: start; flex-direction: column; } .users-table :is(td,th) { padding: 12px; } }
 
 .users-delete { color: var(--theme-red-ink, #a43425); border-color: var(--theme-red-border, #d9aca5); }
 .users-delete:not(:disabled):hover { background: var(--theme-red-surface, #fff1ee); }

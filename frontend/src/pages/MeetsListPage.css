@@ -182,7 +182,7 @@
   text-align: left;
 }
 
-.meets-table:is(th, td) {
+.meets-table :is(th, td) {
   padding: 14px 18px;
   border-top: 1px solid var(--border-light);
 }
@@ -320,7 +320,7 @@
   white-space: nowrap;
 }
 
-.meets-page:is(button, input, select, [tabindex]):focus-visible {
+.meets-page :is(button, input, select, [tabindex]):focus-visible {
   outline: 2px solid var(--orange);
   outline-offset: 2px;
 }
@@ -362,4 +362,12 @@
     width: 100%;
     min-width: 0;
   }
+}
+
+/* Match the table's outer cell gutters to the toolbar and pagination. */
+.meets-table :is(th, td):first-child { padding-left: 24px; }
+.meets-table :is(th, td):last-child { padding-right: 24px; }
+@media (max-width: 750px) {
+  .meets-table :is(th, td):first-child { padding-left: 16px; }
+  .meets-table :is(th, td):last-child { padding-right: 16px; }
 }

@@ -48,7 +48,9 @@ class AuthenticationIntegrationTest extends DatabaseIntegrationTest {
         String oldId = session.getId();
         String token = JsonPath.read(bootstrap.getResponse().getContentAsString(), "$.token");
         String header = JsonPath.read(bootstrap.getResponse().getContentAsString(), "$.headerName");
-        var result = mockMvc.perform(post("/api/auth/login").session(session).header(header, token)
+        var result = mockMvc.perform(post("/api/auth/login").session(session)
+                // Model the browser returning its session ID so Spring recognizes an existing valid session.
+                .with(request -> { request.setRequestedSessionId(oldId); return request; }).header(header, token)
                 .contentType("application/json").content("{\"email\":\"" + email + "\",\"password\":\"" + PASSWORD + "\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.user.email").value(email.toLowerCase(Locale.ROOT))).andReturn();
         var loggedIn = (MockHttpSession) result.getRequest().getSession(false);

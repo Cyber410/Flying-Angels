@@ -2,6 +2,7 @@
 // The backend is mocked with page.route, so only the front end needs to run.
 import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
+import { expectNoSeriousA11yViolations } from "./a11y.ts";
 
 const meet = {
   id: 7, name: "Fall Invitational", meetDate: "2026-10-24", endDate: null,
@@ -76,9 +77,11 @@ async function openExportDialog(page: Page, counts: Counts = { registration: 2, 
   await mockMeetApi(page, counts);
   await page.goto("/meets/7");
   await expect(page.getByRole("heading", { level: 1, name: "Fall Invitational" })).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "meet-details");
   await page.getByRole("button", { name: "Export", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Export Meet Data" });
   await expect(dialog).toBeVisible();
+  await expectNoSeriousA11yViolations(page, "export-dialog");
   return dialog;
 }
 
@@ -94,7 +97,7 @@ async function exportAndRead(page: Page): Promise<{ fileName: string; lines: str
   return { fileName: download.suggestedFilename(), lines: (await readFile(path, "utf8")).split("\r\n") };
 }
 
-test.describe("Meet Details CSV export", () => {
+test.describe("Meet Details CSV export", { tag: "@a11y" }, () => {
   test("shows both export options with record counts", async ({ page }) => {
     const dialog = await openExportDialog(page);
 
@@ -161,7 +164,7 @@ test.describe("Meet Details CSV export", () => {
     let downloaded = false;
     page.on("download", () => { downloaded = true; });
 
-    await page.getByRole("button", { name: "Cancel" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Cancel", exact: true }).click();
 
     await expect(page.getByRole("dialog")).toBeHidden();
     await expect(page.getByRole("heading", { level: 1, name: "Fall Invitational" })).toBeVisible();

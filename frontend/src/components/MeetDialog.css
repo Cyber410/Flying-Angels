@@ -3,7 +3,7 @@
   max-height: calc(100svh - 48px);
   padding: 24px;
   color: var(--text);
-  background: #fdfdfc;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 6px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.16);
@@ -147,9 +147,9 @@
 
 .meet-notes-notice {
   padding: 10px 12px;
-  color: #755126;
-  background: #fff6e8;
-  border: 1px solid #e6d1b1;
+  color: var(--theme-warm-ink, #755126);
+  background: var(--theme-warm-surface, #fff6e8);
+  border: 1px solid var(--theme-warm-border, #e6d1b1);
   border-radius: 4px;
   font-size: 12px;
 }
@@ -232,9 +232,9 @@
 
 .meet-dialog-error {
   padding: 10px 12px;
-  color: #a33325;
-  background: #fff1ed;
-  border: 1px solid #ebc7be;
+  color: var(--theme-red-ink, #a33325);
+  background: var(--theme-red-surface, #fff1ed);
+  border: 1px solid var(--theme-red-border, #ebc7be);
   border-radius: 4px;
   font-size: 13px;
 }
@@ -244,7 +244,7 @@
   cursor: default;
 }
 
-.meet-dialog :is(button, input, select, textarea, summary):focus-visible {
+.meet-dialog:is(button, input, select, textarea, summary):focus-visible {
   outline: 2px solid var(--orange);
   outline-offset: 2px;
 }

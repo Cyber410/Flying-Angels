@@ -1,7 +1,7 @@
 import { useOptionalAuth } from "../auth/authContext";
 // Searchable athlete table with creation, pagination, and bulk archive/restore.
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import Header from "../components/header";
 import MeetDialog from "../components/MeetDialog";
 import type { Athlete } from "../types/athlete";
@@ -89,7 +89,11 @@ function getAgeGroup(
 function AthleteDirectoryPage() {
   const auth = useOptionalAuth();
   const canManage = auth ? auth.can("MANAGE_ATHLETES") : true;
+  const [params] = useSearchParams();
+  const location = useLocation();
   const navigate = useNavigate();
+  // Only the dashboard shortcut changes where cancelling the initial form returns.
+  const openedFromDashboard = useRef(location.state?.fromDashboard === true && params.get("action") === "add");
 
   const [athletes, setAthletes] =
     useState<Athlete[]>([]);
@@ -166,7 +170,7 @@ function AthleteDirectoryPage() {
      ================================================== */
 
   const [addModalOpen, setAddModalOpen] =
-    useState(false);
+    useState(() => canManage && params.get("action") === "add");
 
   const [newFirstName, setNewFirstName] =
     useState("");
@@ -494,7 +498,7 @@ const clearAll = () => {
     setAddError("");
   };
 
-  // Close the add-athlete dialog and clear its form state.
+  // Clear the form, returning home only when it was opened by the dashboard shortcut.
   const closeAddModal = () => {
     if (isAdding) {
       return;
@@ -502,6 +506,7 @@ const clearAll = () => {
 
     setAddModalOpen(false);
     resetAddForm();
+    if (openedFromDashboard.current) navigate("/", { replace: true });
   };
 
   // Validate the new athlete form, save it, and refresh the directory state.

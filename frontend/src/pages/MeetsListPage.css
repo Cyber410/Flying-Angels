@@ -15,9 +15,9 @@
 .meets-availability { min-width: 280px; }
 .meets-response-badges { display: flex; gap: 6px; flex-wrap: wrap; }
 .meets-response-badges > span { display: inline-flex; gap: 5px; align-items: center; padding: 5px 7px; border-radius: 4px; font-size: 11px; white-space: nowrap; }
-.meets-response-badges .available { color: #285b38; background: #eaf4e9; }
-.meets-response-badges .pending { color: #705313; background: #fff3cf; }
-.meets-response-badges .unavailable { color: #963d32; background: #fbece8; }
+.meets-response-badges .available { color: var(--theme-green-ink, #285b38); background: var(--theme-green-surface, #eaf4e9); }
+.meets-response-badges .pending { color: var(--theme-warm-ink, #705313); background: var(--theme-warm-surface, #fff3cf); }
+.meets-response-badges .unavailable { color: var(--theme-red-ink, #963d32); background: var(--theme-red-surface, #fbece8); }
 .meets-availability-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 9px; font-size: 11px; color: var(--text-secondary); }
 .meets-availability-footer a { color: var(--orange-dark); text-underline-offset: 3px; }
 @media(max-width:750px) { .meets-scheduling-heading { align-items: start; flex-direction: column; }.meets-overview-hint { display: none; }.meets-schedule-tabs button { flex: 1; padding-inline: 12px; } }
@@ -29,13 +29,13 @@
 }
 
 .meets-heading {
-  margin-bottom: 20px;
+  margin-bottom: 28px;
   padding-left: 12px;
   border-left: 3px solid var(--orange);
 }
 
 .meets-heading h1 {
-  margin: 0 0 4px;
+  margin: 0 0 8px;
   color: var(--text);
   font-size: 24px;
   font-weight: 600;
@@ -49,7 +49,7 @@
 }
 
 .meets-panel {
-  background: #fdfdfc;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 6px;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
@@ -57,7 +57,7 @@
 }
 
 .meets-toolbar {
-  padding: 18px 24px 14px;
+  padding: 22px 24px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -71,7 +71,7 @@
   height: 42px;
   padding: 0 14px;
   color: var(--text);
-  background: #eeeeed;
+  background: var(--surface-secondary);
   border: 1px solid var(--border);
   border-radius: 5px;
   font-size: 13px;
@@ -118,12 +118,12 @@
 }
 
 .meets-clear:hover {
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 .meets-date-error {
   flex-basis: 100%;
-  color: #a33325;
+  color: var(--theme-red-ink, #a33325);
   font-size: 12px;
 }
 
@@ -132,12 +132,12 @@
   padding: 7px 12px;
   flex-shrink: 0;
   color: var(--text);
-  background: #fdfdfc;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 4px;
   cursor: pointer;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .meets-button:hover:not(:disabled) {
@@ -146,23 +146,23 @@
 
 .meets-button-primary {
   min-height: 42px;
-  color: #fff;
-  background: var(--orange-dark);
-  border-color: var(--orange-dark);
+  color: var(--on-orange);
+  background: var(--orange);
+  border-color: var(--orange);
 }
 
 .meets-button-primary:hover:not(:disabled) {
-  background: #a65b25;
+  background: var(--orange-hover);
 }
 
 .meets-button-danger {
   color: #fff;
-  background: #b63f2e;
-  border-color: #b63f2e;
+  background: var(--theme-red-surface, #b63f2e);
+  border-color: var(--theme-red-border, #b63f2e);
 }
 
 .meets-button-danger:hover:not(:disabled) {
-  background: #9c3224;
+  background: var(--theme-red-surface, #9c3224);
 }
 
 .meets-button:disabled {
@@ -182,7 +182,7 @@
   text-align: left;
 }
 
-.meets-table :is(th, td) {
+.meets-table:is(th, td) {
   padding: 14px 18px;
   border-top: 1px solid var(--border-light);
 }
@@ -197,7 +197,7 @@
 
 .meets-table tbody th {
   max-width: 320px;
-  font-weight: 500;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
@@ -231,7 +231,7 @@
 }
 
 .meets-action-delete {
-  color: #a33325;
+  color: var(--theme-red-ink, #a33325);
 }
 
 .meets-action:disabled {
@@ -245,7 +245,7 @@
 }
 
 .meets-name-link:hover {
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 .meets-view-link {
@@ -274,9 +274,9 @@
 .meets-feedback {
   margin-bottom: 16px;
   padding: 10px 14px;
-  color: #326345;
-  background: #edf5ef;
-  border: 1px solid #c4d9ca;
+  color: var(--theme-green-ink, #326345);
+  background: var(--theme-green-surface, #edf5ef);
+  border: 1px solid var(--theme-green-border, #c4d9ca);
   border-radius: 4px;
   font-size: 13px;
 }
@@ -320,7 +320,7 @@
   white-space: nowrap;
 }
 
-.meets-page :is(button, input, select, [tabindex]):focus-visible {
+.meets-page:is(button, input, select, [tabindex]):focus-visible {
   outline: 2px solid var(--orange);
   outline-offset: 2px;
 }

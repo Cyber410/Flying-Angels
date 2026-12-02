@@ -3,27 +3,31 @@ import { Link, NavLink, useMatch } from "react-router-dom";
 import "./header.css";
 import { useState } from "react";
 import { useOptionalAuth } from "../auth/authContext";
+import ThemeToggle from "./ThemeToggle";
+import NotificationBell from "./NotificationBell";
 
 // Render academy branding and links to each main section.
 function Header() {
   const auth = useOptionalAuth();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const athlete = auth?.session?.user?.role === "ATHLETE";
-  const isAthleteDirectory = useMatch("/");
+  const isAthleteDirectory = useMatch("/athletes");
   const isAthleteProfile = useMatch("/athletes/:athleteId");
   const isAthletesActive = Boolean(isAthleteDirectory || isAthleteProfile);
 
   return (
     <header className="site-header">
       <div className="site-header-content">
-        <Link className="site-brand-name" to={athlete ? "/portal" : "/"}>
+        <Link className="site-brand-name" to="/">
           FLYING ANGELS
         </Link>
 
-        <nav className="site-nav" aria-label="Main navigation">
+        <button className="site-menu-toggle" aria-label="Toggle navigation" aria-expanded={menuOpen} aria-controls="main-navigation" onClick={() => setMenuOpen(value => !value)}>☰ Menu</button>
+        <nav id="main-navigation" className={`site-nav${menuOpen ? " site-nav-open" : ""}`} aria-label="Main navigation" onClick={() => setMenuOpen(false)}>
           {athlete ? <><NavLink to="/portal" end className="site-nav-link">My Meets</NavLink><NavLink to="/portal/profile" className="site-nav-link">My Profile</NavLink></> : <><Link
-            to="/"
+            to="/athletes"
             className={`site-nav-link${isAthletesActive ? " active" : ""}`}
             aria-current={isAthletesActive ? "page" : undefined}
           >
@@ -39,6 +43,8 @@ function Header() {
         </nav>
 
         <div className="site-admin">
+          <ThemeToggle />
+          {auth?.session?.user && <NotificationBell />}
           <span className="site-admin-dot"></span>
           <span>{auth?.session?.user?.name ?? "Admin"}</span>
           {auth && <button className="site-signout" disabled={busy} onClick={/* Update busy for the selected action. */ async () => {

@@ -9,8 +9,8 @@
 .profile-page {
   min-height: 100vh;
 
-  background: #f1f2f2;
-  color: #3d4043;
+  background: var(--background);
+  color: var(--text);
 
   font-size: 14px;
   font-weight: 400;
@@ -35,7 +35,7 @@
   margin: 0 0 18px;
   padding: 0;
 
-  color: #666a6e;
+  color: var(--text-secondary);
   background: transparent;
 
   border: 0;
@@ -49,7 +49,7 @@
 }
 
 .back-button:hover {
-  color: #b9672c;
+  color: var(--orange-dark);
 }
 
 /* ==================================================
@@ -66,10 +66,10 @@
 
   gap: 20px;
 
-  background: #fafaf9;
+  background: var(--surface);
 
-  border: 1px solid #c5c8ca;
-  border-left: 3px solid #cf7735;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--orange);
   border-radius: 6px;
 
   text-align: left;
@@ -86,10 +86,10 @@
 .profile-eyebrow {
   margin: 0;
 
-  color: #b9672c;
+  color: var(--orange-dark);
 
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
 
   letter-spacing: 0.5px;
 }
@@ -97,7 +97,7 @@
 .profile-heading h1 {
   margin: 0;
 
-  color: #34383c;
+  color: var(--theme-neutral-ink, #34383c);
 
   font-size: 26px;
   font-weight: 600;
@@ -128,7 +128,7 @@
   padding: 3px 8px;
   color: var(--text);
   background: var(--orange-soft);
-  border: 1px solid #e2d0c2;
+  border: 1px solid var(--theme-warm-border, #e2d0c2);
   border-radius: 4px;
   font-size: 11px;
 }
@@ -153,7 +153,7 @@
   gap: 24px;
   padding: 0 24px;
   overflow-x: auto;
-  background: #f7f8f6;
+  background: var(--surface-secondary);
   border-bottom: 1px solid var(--border-light);
 }
 
@@ -167,7 +167,7 @@
   border-bottom: 3px solid transparent;
   cursor: pointer;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .profile-tab:hover,
@@ -191,7 +191,7 @@
 
 .profile-tab-content {
   padding: 24px;
-  background: #fdfdfc;
+  background: var(--surface);
 }
 
 .profile-panel [role="tabpanel"][hidden] {
@@ -277,8 +277,8 @@
   margin-bottom: 8px;
   padding: 4px 8px;
   border-radius: 4px;
-  background: #fff2e7;
-  color: #8b4b20;
+  background: var(--theme-warm-surface, #fff2e7);
+  color: var(--theme-warm-ink, #8b4b20);
   font-size: 11px;
   font-weight: 600;
   line-height: 1.4;
@@ -337,8 +337,8 @@
 .profile-manage .danger-zone-content {
   margin-bottom: 8px;
   padding: 16px;
-  background: #fffafa;
-  border: 1px solid #e5d5d3;
+  background: var(--theme-red-surface, #fffafa);
+  border: 1px solid var(--theme-red-border, #e5d5d3);
   border-radius: 5px;
 }
 
@@ -393,22 +393,22 @@
 
   padding: 0 14px;
 
-  color: #ffffff;
-  background: #cf7735;
+  color: var(--on-orange);
+  background: var(--orange);
 
-  border: 1px solid #cf7735;
+  border: 1px solid var(--orange);
   border-radius: 5px;
 
   cursor: pointer;
 
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .edit-athlete-button:hover,
 .profile-save-button:hover {
-  background: #b9672c;
-  border-color: #b9672c;
+  background: var(--orange-hover);
+  border-color: var(--orange-hover);
 }
 
 .edit-actions {
@@ -423,10 +423,10 @@
 
   padding: 0 14px;
 
-  color: #666a6e;
+  color: var(--text-secondary);
   background: transparent;
 
-  border: 1px solid #c9cbcc;
+  border: 1px solid var(--border);
   border-radius: 5px;
 
   cursor: pointer;
@@ -436,7 +436,7 @@
 }
 
 .profile-cancel-button:hover {
-  background: #f1f1f0;
+  background: var(--surface-secondary);
 }
 
 .profile-save-button:disabled,
@@ -452,33 +452,33 @@
 .profile-panel {
   overflow: hidden;
 
-  background: #fbfbfa;
+  background: var(--surface);
 
-  border: 1px solid #c5c8ca;
+  border: 1px solid var(--border);
   border-radius: 6px;
 
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.035);
 }
 
 .profile-section + .profile-section {
-  border-top: 1px solid #d1d3d5;
+  border-top: 1px solid var(--border-light);
 }
 
 .profile-section-heading {
   padding: 14px 24px;
 
-  background: #f0f1f1;
+  background: var(--surface-secondary);
 
-  border-bottom: 1px solid #d1d3d5;
+  border-bottom: 1px solid var(--border-light);
 }
 
 .profile-section-heading h2 {
   margin: 0;
 
-  color: #3d4043;
+  color: var(--text);
 
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
 
   text-align: left;
 }
@@ -498,7 +498,7 @@
 
   gap: 28px;
 
-  background: #fdfdfc;
+  background: var(--surface);
 }
 
 .profile-detail {
@@ -516,14 +516,14 @@
 }
 
 .detail-label {
-  color: #85898d;
+  color: var(--text-muted);
 
   font-size: 12px;
   font-weight: 400;
 }
 
 .detail-value {
-  color: #3d4043;
+  color: var(--text);
 
   font-size: 13px;
   font-weight: 400;
@@ -539,10 +539,10 @@
 
   padding: 0 10px;
 
-  color: #3d4043;
-  background: #ffffff;
+  color: var(--text);
+  background: var(--theme-neutral-surface, #ffffff);
 
-  border: 1px solid #c3c6c8;
+  border: 1px solid var(--border);
   border-radius: 5px;
 
   outline: none;
@@ -553,7 +553,7 @@
 }
 
 .profile-input:focus {
-  border-color: #cf7735;
+  border-color: var(--orange);
 }
 
 .profile-textarea {
@@ -562,10 +562,10 @@
 
   padding: 9px 10px;
 
-  color: #3d4043;
-  background: #ffffff;
+  color: var(--text);
+  background: var(--theme-neutral-surface, #ffffff);
 
-  border: 1px solid #c3c6c8;
+  border: 1px solid var(--border);
   border-radius: 5px;
 
   outline: none;
@@ -579,17 +579,17 @@
 }
 
 .profile-textarea:focus {
-  border-color: #cf7735;
+  border-color: var(--orange);
 }
 
 .profile-save-error {
   margin: 0 24px 20px;
   padding: 9px 11px;
 
-  color: #8a3d35;
-  background: #f8eeee;
+  color: var(--theme-red-ink, #8a3d35);
+  background: var(--theme-red-surface, #f8eeee);
 
-  border: 1px solid #e2c6c2;
+  border: 1px solid var(--theme-red-border, #e2c6c2);
   border-radius: 5px;
 
   font-size: 12px;
@@ -610,7 +610,7 @@
 
   overflow: hidden;
 
-  background: #fdfdfc;
+  background: var(--surface);
 }
 
 .event-results-header,
@@ -629,22 +629,22 @@
 .event-results-header {
   min-height: 40px;
 
-  color: #666a6e;
-  background: #f7f7f6;
+  color: var(--text-secondary);
+  background: var(--surface-secondary);
 
-  border-bottom: 1px solid #d1d3d5;
+  border-bottom: 1px solid var(--border-light);
 
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .event-result-row {
   min-height: 48px;
 
-  color: #3d4043;
-  background: #fdfdfc;
+  color: var(--text);
+  background: var(--surface);
 
-  border-bottom: 1px solid #e2e3e4;
+  border-bottom: 1px solid var(--theme-neutral-border, #e2e3e4);
 
   font-size: 13px;
   font-weight: 400;
@@ -672,10 +672,10 @@
 
   padding: 0 9px;
 
-  color: #3d4043;
-  background: #ffffff;
+  color: var(--text);
+  background: var(--theme-neutral-surface, #ffffff);
 
-  border: 1px solid #c3c6c8;
+  border: 1px solid var(--border);
   border-radius: 5px;
 
   outline: none;
@@ -686,7 +686,7 @@
 }
 
 .event-result-input:focus {
-  border-color: #cf7735;
+  border-color: var(--orange);
 }
 
 .event-result-input:disabled {
@@ -707,11 +707,11 @@
   align-items: flex-start;
   justify-content: flex-start;
 
-  background: #fdfdfc;
+  background: var(--surface);
 }
 
 .empty-events {
-  color: #85898d;
+  color: var(--text-muted);
 
   font-size: 12px;
   font-weight: 400;
@@ -724,9 +724,9 @@
 .profile-not-found {
   padding: 24px;
 
-  background: #f7f7f6;
+  background: var(--surface-secondary);
 
-  border: 1px solid #d4d6d7;
+  border: 1px solid var(--theme-neutral-border, #d4d6d7);
   border-radius: 6px;
 
   text-align: left;
@@ -735,16 +735,16 @@
 .profile-not-found h1 {
   margin: 0 0 6px;
 
-  color: #3d4043;
+  color: var(--text);
 
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .profile-not-found p {
   margin: 0;
 
-  color: #85898d;
+  color: var(--text-muted);
 
   font-size: 12px;
   font-weight: 400;
@@ -755,7 +755,7 @@
    ================================================== */
 
 .danger-zone {
-  background: #fdfdfc;
+  background: var(--surface);
 }
 
 .danger-zone-content {
@@ -769,7 +769,7 @@
 
   gap: 24px;
 
-  background: #fdfdfc;
+  background: var(--surface);
 
   text-align: left;
 }
@@ -790,10 +790,10 @@
   margin: 0;
   padding: 0;
 
-  color: #5f4540;
+  color: var(--theme-red-ink, #5f4540);
 
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.4;
 
   text-align: left;
@@ -803,7 +803,7 @@
   margin: 0;
   padding: 0;
 
-  color: #85898d;
+  color: var(--text-muted);
 
   font-size: 12px;
   font-weight: 400;
@@ -819,17 +819,17 @@
 
   flex-shrink: 0;
 
-  color: #9b4137;
-  background: #ffffff;
+  color: var(--theme-red-ink, #9b4137);
+  background: var(--theme-neutral-surface, #ffffff);
 
-  border: 1px solid #c9958e;
+  border: 1px solid var(--theme-red-border, #c9958e);
   border-radius: 5px;
 
   cursor: pointer;
 
   font-family: inherit;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
 
   white-space: nowrap;
 
@@ -840,11 +840,11 @@
 }
 
 .delete-athlete-button:hover {
-  color: #84372f;
+  color: var(--theme-red-ink, #84372f);
 
-  background: #f5e8e6;
+  background: var(--theme-red-surface, #f5e8e6);
 
-  border-color: #bd8179;
+  border-color: var(--theme-red-border, #bd8179);
 }
 
 .delete-athlete-button:disabled {
@@ -876,9 +876,9 @@
 
   padding: 22px;
 
-  background: #fafaf9;
+  background: var(--surface);
 
-  border: 1px solid #d4d6d7;
+  border: 1px solid var(--theme-neutral-border, #d4d6d7);
   border-radius: 6px;
 
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
@@ -890,10 +890,10 @@
   margin: 0 0 5px;
   padding: 0;
 
-  color: #9b4137;
+  color: var(--theme-red-ink, #9b4137);
 
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 600;
 
   letter-spacing: 0.5px;
 
@@ -904,10 +904,10 @@
   margin: 0 0 9px;
   padding: 0;
 
-  color: #3d4043;
+  color: var(--text);
 
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.4;
 
   text-align: left;
@@ -917,7 +917,7 @@
   margin: 0;
   padding: 0;
 
-  color: #666a6e;
+  color: var(--text-secondary);
 
   font-size: 12.5px;
   font-weight: 400;
@@ -927,9 +927,9 @@
 }
 
 .delete-modal-message strong {
-  color: #3d4043;
+  color: var(--text);
 
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .delete-modal .profile-save-error {
@@ -946,7 +946,7 @@
 
   gap: 8px;
 
-  border-top: 1px solid #d1d3d5;
+  border-top: 1px solid var(--border-light);
 }
 
 .confirm-delete-button {
@@ -955,16 +955,16 @@
   padding: 0 14px;
 
   color: #ffffff;
-  background: #a94b40;
+  background: var(--theme-red-surface, #a94b40);
 
-  border: 1px solid #a94b40;
+  border: 1px solid var(--theme-red-border, #a94b40);
   border-radius: 5px;
 
   cursor: pointer;
 
   font-family: inherit;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
 
   transition:
     background 0.15s ease,
@@ -972,8 +972,8 @@
 }
 
 .confirm-delete-button:hover {
-  background: #913d34;
-  border-color: #913d34;
+  background: var(--theme-red-surface, #913d34);
+  border-color: var(--theme-red-border, #913d34);
 }
 
 .confirm-delete-button:disabled {

@@ -8,7 +8,7 @@
 
 .meet-back-link:hover {
   color: var(--orange-dark);
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 .meet-details-heading {
@@ -51,7 +51,7 @@
 
 .meet-events-section {
   padding: 20px;
-  background: #fdfdfc;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 6px;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
@@ -154,7 +154,7 @@
 }
 
 .meet-participants-table tbody th a:hover {
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 .meet-result-value {
@@ -195,7 +195,7 @@
 
 .meet-result-best {
   background: var(--orange-soft);
-  border-color: #d6b69c;
+  border-color: var(--theme-warm-border, #d6b69c);
 }
 
 .meet-result-best-label {
@@ -214,7 +214,7 @@
 .meet-pending-label {
   display: block;
   margin-top: 4px;
-  color: #755126;
+  color: var(--theme-warm-ink, #755126);
   font-size: 11px;
   font-weight: 400;
 }
@@ -222,16 +222,16 @@
 .meet-pending-notice {
   margin: 0 16px 12px;
   padding: 10px 12px;
-  color: #755126;
-  background: #fff6e8;
-  border: 1px solid #e6d1b1;
+  color: var(--theme-warm-ink, #755126);
+  background: var(--theme-warm-surface, #fff6e8);
+  border: 1px solid var(--theme-warm-border, #e6d1b1);
   border-radius: 4px;
   font-size: 12px;
 }
 
 .meet-event-feedback {
   padding: 0 16px 12px;
-  color: #326345;
+  color: var(--theme-green-ink, #326345);
   font-size: 12px;
 }
 
@@ -242,9 +242,9 @@
 .meet-sample-banner {
   margin-bottom: 24px;
   padding: 14px 16px;
-  color: #755126;
-  background: #fff6e8;
-  border: 1px solid #e6d1b1;
+  color: var(--theme-warm-ink, #755126);
+  background: var(--theme-warm-surface, #fff6e8);
+  border: 1px solid var(--theme-warm-border, #e6d1b1);
   border-radius: 5px;
   font-size: 13px;
 }
@@ -312,7 +312,7 @@
 
 .meet-export-option:has(input:checked) {
   border-color: var(--orange);
-  background: #fff8f2;
+  background: var(--theme-warm-surface, #fff8f2);
 }
 
 .meet-export-option input {

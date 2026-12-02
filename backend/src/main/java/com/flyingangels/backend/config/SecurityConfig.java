@@ -32,6 +32,10 @@ public class SecurityConfig {
                 .requestMatchers("/api/csrf", "/api/auth/me", "/api/auth/login",
                         "/api/auth/invitations/validate", "/api/auth/invitations/accept", "/api/auth/enrollment/**", "/api/auth/password-reset/**").permitAll()
                 .requestMatchers("/api/users", "/api/users/**").hasRole("ADMIN")
+                .requestMatchers("/api/notifications", "/api/notifications/**").hasAnyRole("ADMIN", "COACH", "ATHLETE")
+                .requestMatchers("/api/dashboard/admin").hasRole("ADMIN")
+                .requestMatchers("/api/dashboard/coach").hasRole("COACH")
+                .requestMatchers("/api/meets/*/program/**", "/api/meets/*/cancel").hasAnyRole("ADMIN", "COACH")
                 .requestMatchers("/api/portal/**").hasRole("ATHLETE")
                 // Notes are shared staff actions, even though basic athlete writes are Admin-only.
                 .requestMatchers("/api/athletes/*/notes").hasAnyRole("ADMIN", "COACH")

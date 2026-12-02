@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AthleteDirectoryPage from "./AthleteDirectoryPage";
-import { getAthleteById, getAthletes, setAthletesArchived } from "../services/athleteService";
+import { createAthlete, getAthleteById, getAthletes, setAthletesArchived } from "../services/athleteService";
 import { buildAthlete, buildEvent, directoryAthletes, manyAthletes } from "../test/athleteTestData";
 
 vi.mock("../services/athleteService");
@@ -106,4 +106,41 @@ describe("Athlete archive", /* Group the Athlete archive checks. */ () => {
     await user.click(screen.getByRole("button",{name:"Archive 1 athlete"}));
     expect(await screen.findByRole("alert")).toHaveTextContent("Please retry"); expect(names()).toHaveLength(3);
   });
+});
+
+// Exercise the dashboard's origin state without changing normal directory creation.
+function renderDashboardShortcut() {
+  return render(<MemoryRouter initialEntries={[{ pathname: "/athletes", search: "?action=add", state: { fromDashboard: true } }]}><Routes>
+    <Route path="/" element={<p>Dashboard opened</p>} />
+    <Route path="/athletes" element={<AthleteDirectoryPage />} />
+    <Route path="/athletes/:id" element={<p>Created profile opened</p>} />
+  </Routes></MemoryRouter>);
+}
+
+it.each(["Close", "Cancel"])("returns to the dashboard when its Add Athlete shortcut is dismissed with %s", async button => {
+  const user = userEvent.setup(); renderDashboardShortcut();
+  expect(screen.getByRole("heading", { name: "Add Athlete" })).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: button }));
+  expect(screen.getByText("Dashboard opened")).toBeInTheDocument();
+  expect(createAthlete).not.toHaveBeenCalled();
+});
+
+it("keeps directory-originated Add Athlete cancellation in the directory", async () => {
+  const user = userEvent.setup(); await loaded();
+  await user.click(screen.getByRole("button", { name: "+ Add Athlete" }));
+  await user.click(screen.getByRole("button", { name: "Close" }));
+  expect(screen.queryByRole("heading", { name: "Add Athlete" })).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Maya Johnson" })).toBeInTheDocument();
+  expect(createAthlete).not.toHaveBeenCalled();
+});
+
+it("still saves an athlete from the dashboard shortcut and opens the created profile", async () => {
+  const user = userEvent.setup();
+  vi.mocked(createAthlete).mockResolvedValue(buildAthlete({ id: 99, firstName: "New", lastName: "Runner" }));
+  renderDashboardShortcut();
+  await user.type(screen.getByLabelText("First Name *"), "New");
+  await user.type(screen.getByLabelText("Last Name *"), "Runner");
+  await user.click(screen.getByRole("button", { name: "Add Athlete" }));
+  expect(await screen.findByText("Created profile opened")).toBeInTheDocument();
+  expect(createAthlete).toHaveBeenCalledTimes(1);
 });

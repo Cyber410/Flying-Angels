@@ -23,12 +23,12 @@ export default function LoginPage() {
       const session = await auth.login(email.trim(), password);
       const from: unknown = location.state?.from;
       const target = typeof from === "string" && from.startsWith("/") && !from.startsWith("//") && !from.startsWith("/login") && !from.startsWith("/activate") ? from : "/";
-      navigate(session.user?.role === "ATHLETE" ? "/portal" : target, { replace: true });
+      navigate(session.user?.role === "ATHLETE" && !target.startsWith("/portal") && target !== "/" && target !== "/dashboard" && target !== "/notifications" ? "/" : target, { replace: true });
     } catch (failure) { setError(failure instanceof Error ? failure.message : "Unable to sign in."); }
     finally { setBusy(false); }
   }
 
-  if (!auth.loading && auth.session?.user) return <Navigate to={auth.session.user.role === "ATHLETE" ? "/portal" : "/"} replace />;
+  if (!auth.loading && auth.session?.user) return <Navigate to="/" replace />;
   return <main className="auth-page"><section className="auth-card" aria-labelledby="login-title">
     <p className="auth-brand">FLYING ANGELS</p><p className="auth-eyebrow">Academy management</p>
     <h1 id="login-title">Welcome back</h1><p className="auth-intro">Sign in to access your academy account.</p>

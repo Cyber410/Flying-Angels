@@ -21,6 +21,7 @@ public class AvailabilityService {
     private final MeetRepository meets;
     private final AthleteRepository athletes;
     private final Clock clock;
+    private final com.flyingangels.backend.notification.NotificationService notifications;
 
     /** The same meet lock protects first-request creation, assignment changes and replies. */
     @Transactional
@@ -32,15 +33,22 @@ public class AvailabilityService {
     public void assignmentAdded(Event event, Athlete athlete) {
         lockMeet(event.getMeet().getId());
         var existing = requests.lockPair(event.getMeet().getId(), athlete.getId());
+        boolean newNomination = existing.isEmpty() || !existing.get().isActive();
         if (existing.isPresent()) existing.get().assignmentAdded();
         else requests.save(new AvailabilityRequest(event.getMeet(), athlete,
                 Math.toIntExact(assignments.countByEventMeetIdAndAthleteId(event.getMeet().getId(), athlete.getId()))));
+        notifications.meetAction(newNomination ? "NOMINATION" : "ASSIGNMENT_CHANGED", java.util.UUID.randomUUID().toString(),
+                event.getMeet().getId(), event.getMeet().getName(), newNomination ? "You have been nominated for this meet. Please review your availability." : "Event assignments have changed. Please review availability again.",
+                List.of(athlete.getId()), false);
     }
 
     @Transactional
     public void assignmentRemoved(Long meetId, Long athleteId) {
         lockMeet(meetId);
         requests.lockPair(meetId, athleteId).ifPresent(AvailabilityRequest::assignmentRemoved);
+        var meet = meets.getReferenceById(meetId);
+        notifications.meetAction("ASSIGNMENT_CHANGED", java.util.UUID.randomUUID().toString(), meetId,
+                meet.getName(), "An event assignment has been removed.", List.of(athleteId), false);
     }
     @Transactional
     public void proposalChangedForMeet(Long meetId) {
@@ -53,6 +61,9 @@ public class AvailabilityService {
         lockMeet(event.getMeet().getId());
         event.getParticipations().forEach(p -> requests.lockPair(event.getMeet().getId(), p.getAthlete().getId())
                 .ifPresent(AvailabilityRequest::proposalChanged));
+        notifications.meetAction("ASSIGNMENT_CHANGED", java.util.UUID.randomUUID().toString(), event.getMeet().getId(),
+                event.getMeet().getName(), "An assigned event has changed. Please review availability again.",
+                event.getParticipations().stream().map(p -> p.getAthlete().getId()).toList(), false);
     }
 
     /** Idempotent data migration for assignments created before this feature was installed. */
@@ -139,6 +150,8 @@ public class AvailabilityService {
         responses.save(new AvailabilityResponse(request, answer, channel, at, staffUserId, athleteUserId, note));
         request.respond(answer, at);
         requests.flush(); // Return the committed version required by the next confirmation.
+        notifications.meetAction("AVAILABILITY_RESPONSE", "response:"+id+":"+request.getVersion(), meetId,
+                request.getMeet().getName(), "An athlete's availability response has been recorded.", List.of(), true);
         } catch (org.springframework.dao.DataAccessException ex) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Availability could not be saved. Your previous response is unchanged; reload and retry");
         }

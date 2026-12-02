@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from urllib.parse import quote
 
 POLICY = "trivy-report-only-v1"
 SEVERITIES = ("UNKNOWN", "LOW", "MEDIUM", "HIGH", "CRITICAL")
@@ -41,10 +42,40 @@ def findings(report):
     return counts
 
 
+def markdown_cell(value):
+    return str(value or "-").replace("\\", "\\\\").replace("|", "\\|").replace("\r", " ").replace("\n", " ")
+
+
+def finding_details(report):
+    rows = []
+    for result in report.get("Results") or []:
+        for vulnerability in result.get("Vulnerabilities") or []:
+            if vulnerability.get("Severity") not in ("HIGH", "CRITICAL"):
+                continue
+            identifier = vulnerability.get("VulnerabilityID", "Unknown")
+            advisory = vulnerability.get("PrimaryURL") or ""
+            if not advisory and re.fullmatch(r"CVE-\d{4}-\d{4,}", identifier):
+                advisory = f"https://nvd.nist.gov/vuln/detail/{identifier}"
+            link = markdown_cell(identifier)
+            if advisory.startswith(("https://", "http://")):
+                link = f"[{link}]({quote(advisory, safe=':/?&=%#')})"
+            cells = [markdown_cell(vulnerability["Severity"]), link,
+                     markdown_cell(vulnerability.get("PkgName")),
+                     markdown_cell(vulnerability.get("InstalledVersion")),
+                     markdown_cell(vulnerability.get("FixedVersion") or "No fix listed"),
+                     markdown_cell(vulnerability.get("Title"))]
+            rows.append("| " + " | ".join(cells) + " |")
+    if not rows:
+        return []
+    return ["| Severity | CVE / advisory | Package | Installed | Fixed version(s) | Issue |",
+            "| --- | --- | --- | --- | --- | --- |", *rows]
+
+
 def scan(args):
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
     summary = {"policy": POLICY, "trivyVersion": args.version, "completed": False, "passed": False, "targets": [], "errors": []}
+    details = []
     try:
         version_output = command([args.trivy, "--version"])
         match = re.search(r"^Version:\s*(\S+)", version_output, re.MULTILINE)
@@ -83,8 +114,12 @@ def scan(args):
                 else:
                     arguments += ["--image-src", args.image_source]
                 command([*arguments, reference])
-                counts = findings(json.loads(report_path.read_text()))
+                report = json.loads(report_path.read_text())
+                counts = findings(report)
                 entry["vulnerabilities"] = counts
+                rows = finding_details(report)
+                if rows:
+                    details += [f"### {name}: High/Critical findings", "", *rows, ""]
                 if kind == "image":
                     sbom = output / f"{name}.cyclonedx.json"
                     sbom.unlink(missing_ok=True)
@@ -112,6 +147,7 @@ def scan(args):
         print(error, file=sys.stderr)
     result = "REPORT COMPLETE" if summary["completed"] else "SCAN ERROR"
     lines += ["", "Overall: " + result, ""]
+    lines += details
     markdown = "\n".join(lines)
     (output / "summary.md").write_text(markdown)
     print(markdown)

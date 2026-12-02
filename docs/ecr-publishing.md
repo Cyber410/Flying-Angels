@@ -79,7 +79,9 @@ The run's `verification-<run-id>-<attempt>` artifact contains `published-images.
 
 ## Verification sequence
 
-CI generates Trivy vulnerability reports for the repository and both built images, plus CycloneDX image SBOMs. Findings at every severity, including unfixed High/Critical vulnerabilities, are report-only and do not block publishing or deployment. Scanner failures or incomplete reports still fail the run. Download the `verification-<run-id>-<attempt>` artifact and open `artifacts/security/summary.md` or the detailed JSON reports. CD also scans the exact release digests and uploads a separate `deployment-security-<run-id>-<attempt>` artifact.
+CI generates Trivy vulnerability reports for the repository and both built images, plus CycloneDX image SBOMs. Findings at every severity, including unfixed High/Critical vulnerabilities, are report-only and do not block publishing or deployment. Scanner failures or incomplete reports still fail the run. The scan logs and GitHub Actions run summary show each High/Critical CVE as an advisory link, with the affected package, installed version, fixed versions and issue description, grouped by repository/backend/frontend. Download the `verification-<run-id>-<attempt>` artifact and open `artifacts/security/summary.md` or the detailed JSON reports for all severities. CD also scans the exact release digests and uploads a separate `deployment-security-<run-id>-<attempt>` artifact.
+
+CI pulls current base images before building. The frontend runtime also upgrades `libcrypto3`, `libssl3` and `libxml2` from its Alpine repositories. Backend Tomcat and Jackson versions are managed together by the Spring Boot parent in `backend/pom.xml`. Check the reports from the rebuilt images to confirm remaining findings after dependency updates.
 
 1. Install frontend dependencies using the committed lockfile; run lint and type checks.
 2. Run backend unit tests (`-Punit-tests`), which compile the Java sources.

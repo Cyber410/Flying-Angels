@@ -144,8 +144,8 @@ jobs:
       # Build once, then test and publish these same images. ECS uses Linux/X86_64.
       - name: Build multi-stage Docker images from source
         run: |
-          docker build --platform linux/amd64 --label "org.opencontainers.image.revision=$GITHUB_SHA" -f deploy/backend.Dockerfile -t "$BACKEND_IMAGE" .
-          docker build --platform linux/amd64 --label "org.opencontainers.image.revision=$GITHUB_SHA" -f deploy/frontend.Dockerfile -t "$FRONTEND_IMAGE" .
+          docker build --pull --platform linux/amd64 --label "org.opencontainers.image.revision=$GITHUB_SHA" -f deploy/backend.Dockerfile -t "$BACKEND_IMAGE" .
+          docker build --pull --platform linux/amd64 --label "org.opencontainers.image.revision=$GITHUB_SHA" -f deploy/frontend.Dockerfile -t "$FRONTEND_IMAGE" .
 
       - name: Install pinned Trivy
         uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
